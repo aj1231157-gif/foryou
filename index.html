@@ -1435,6 +1435,11 @@
   }
   .senha-main-btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 14px 30px rgba(107,42,58,0.5); }
   .senha-main-btn:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; transform:none; }
+  .senha-secondary-btn{
+    background:transparent; border:1px solid var(--card-border); color:var(--pink);
+    box-shadow:none; margin-bottom:12px;
+  }
+  .senha-secondary-btn:hover{ background:rgba(255,255,255,0.06); box-shadow:none; }
 
   .senha-timer{
     font-family:'Fraunces',serif; font-size:24px; letter-spacing:1px; color:var(--pink);
@@ -2137,6 +2142,11 @@
           <span class="game-label">Memória</span>
         </button>
 
+        <button class="game-card" data-jump="cronometro" type="button">
+          <span class="game-icon" style="background:linear-gradient(160deg,#590503,#A0754F);">⏱️</span>
+          <span class="game-label">Cronômetro</span>
+        </button>
+
         <button class="game-card" data-jump="senha" type="button">
           <span class="game-icon" style="background:linear-gradient(160deg,#7A2E3E,#E8A798);">🔑</span>
           <span class="game-label">Senha</span>
@@ -2155,11 +2165,6 @@
         <button class="game-card" data-jump="roleta" type="button">
           <span class="game-icon" style="background:linear-gradient(160deg,#590503,#E8A798);">🎁</span>
           <span class="game-label">Roleta do que Fazer</span>
-        </button>
-
-        <button class="game-card" data-jump="cronometro" type="button">
-          <span class="game-icon" style="background:linear-gradient(160deg,#590503,#A0754F);">⏱️</span>
-          <span class="game-label">Cronômetro</span>
         </button>
 
         <button class="game-card locked" data-soon="true" type="button">
@@ -2323,6 +2328,7 @@
           </div>
 
           <p class="senha-error" id="senhaCreateError"></p>
+          <button class="senha-main-btn senha-secondary-btn" id="senhaGerarBtn" type="button">Gerar senha</button>
           <button class="senha-main-btn" id="senhaCreateBtn" type="button">CRIAR SENHA</button>
         </div>
 
@@ -3682,6 +3688,25 @@
       });
     });
 
+    const gerarBtn = document.getElementById('senhaGerarBtn');
+    if(gerarBtn){
+      gerarBtn.addEventListener('click', function(){
+        createErrorEl.textContent = '';
+        createInputs.forEach(function(inp){
+          inp.type = 'password';
+          inp.value = String(Math.floor(Math.random() * 10));
+        });
+      });
+    }
+
+    // se a pessoa digitar manualmente por cima de uma senha gerada,
+    // volta a exibir o dígito normalmente (ela está digitando com o próprio dedo)
+    createInputs.forEach(function(input){
+      input.addEventListener('input', function(){
+        input.type = 'text';
+      });
+    });
+
     if(createBtn){
       createBtn.addEventListener('click', function(){
         const values = createInputs.map(function(inp){ return inp.value.trim(); });
@@ -3694,7 +3719,7 @@
         secretDigits = values.map(function(v){ return parseInt(v, 10); });
 
         // esconde a senha imediatamente, limpando os campos
-        createInputs.forEach(function(inp){ inp.value = ''; });
+        createInputs.forEach(function(inp){ inp.value = ''; inp.type = 'text'; });
 
         startGuessPhase();
       });
@@ -3909,7 +3934,7 @@
       historyEl.innerHTML = '';
       updateGuessSlotsDisplay();
       timerEl.classList.remove('senha-timer-warn');
-      createInputs.forEach(function(inp){ inp.value = ''; });
+      createInputs.forEach(function(inp){ inp.value = ''; inp.type = 'text'; });
       createErrorEl.textContent = '';
       showPhase('create');
       setTimeout(function(){ focusCreateSlot(0); }, 60);
