@@ -937,29 +937,25 @@
 
   /* desktop: 5 colunas x 2 linhas (cards com a mesma largura de antes, ~148px) */
   @media (min-width:840px){
-    .minigames-grid{ grid-template-columns:repeat(5, 1fr); max-width:804px; }
-    .minigames-grid .game-card[data-jump="mimica"]{ grid-column:3; }
+    .minigames-grid{ grid-template-columns:repeat(10, 1fr); max-width:804px; }
+    .minigames-grid .game-card{ grid-column:span 2; }
+    .minigames-grid .game-card[data-jump="mimica"]{ grid-column:4 / span 2; }
+    .minigames-grid .game-card[data-jump="quemsoueu"]{ grid-column:6 / span 2; }
   }
   /* telas médias (4 colunas): última linha (3 jogos) centralizada */
   @media (min-width:576px) and (max-width:839px){
     .minigames-grid{ grid-template-columns:repeat(8, 1fr); }
     .minigames-grid .game-card{ grid-column:span 2; }
-    .minigames-grid .game-card[data-jump="desafio"]{ grid-column:2 / span 2; }
-    .minigames-grid .game-card[data-jump="baralho"]{ grid-column:4 / span 2; }
-    .minigames-grid .game-card[data-jump="mimica"]{ grid-column:6 / span 2; }
   }
   /* telas médias (3 colunas): última linha (2 jogos) centralizada */
   @media (min-width:424px) and (max-width:575px){
     .minigames-grid{ grid-template-columns:repeat(6, 1fr); }
     .minigames-grid .game-card{ grid-column:span 2; }
-    .minigames-grid .game-card[data-jump="baralho"]{ grid-column:2 / span 2; }
-    .minigames-grid .game-card[data-jump="mimica"]{ grid-column:4 / span 2; }
   }
   /* celulares (2 colunas): Mímica sozinho, centralizado */
   @media (max-width:423px){
     .minigames-grid{ grid-template-columns:repeat(4, 1fr); }
     .minigames-grid .game-card{ grid-column:span 2; }
-    .minigames-grid .game-card[data-jump="mimica"]{ grid-column:2 / span 2; }
   }
 
   .game-card.locked{ cursor:pointer; }
@@ -2097,6 +2093,11 @@
   .mim-act.ok:hover{ transform:translateY(-2px); }
   .mim-act.skip{ background:rgba(255,255,255,.03); color:var(--crono-champagne); border:1px solid rgba(232,167,152,.35); }
   .mim-act.skip:hover{ border-color:var(--pink); color:var(--pink); }
+  .mim-act.unknown{
+    grid-column:1 / -1; min-height:46px; padding:11px 12px; font-size:12px; letter-spacing:1.6px;
+    background:transparent; color:rgba(234,217,184,.72); border:1px dashed rgba(232,167,152,.3);
+  }
+  .mim-act.unknown:hover{ border-color:rgba(232,167,152,.65); color:var(--crono-champagne); background:rgba(232,167,152,.05); }
   .mim-act:disabled{ opacity:.5; pointer-events:none; }
 
   /* tempo esgotado */
@@ -2161,6 +2162,239 @@
     .mim-word.rev, .mim-word.slide, .mim-count-num.pop, .mim-plus.go, .mim-spark, .mim-time.beat, .mim-word-card.flash,
     .mim-timeup.show h3, .mim-timeup.show .clk, .mim-view.on .mim-fp, .mim-view.on .mim-winner, .mim-pv.bump{ animation:none; }
   }
+/* ---------- MINIGAME "QUEM SOU EU?" ---------- */
+  .screen[data-screen="quemsoueu"]{ --crono-champagne:#EAD9B8; justify-content:flex-start; padding:64px 14px 28px; }
+  .screen[data-screen="quemsoueu"]::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(circle at 50% 34%, rgba(89,5,3,0.32), transparent 62%); }
+  .screen[data-screen="quemsoueu"] .screen-inner{ margin:auto; position:relative; z-index:1; }
+  .qse-wrap{ position:relative; z-index:1; width:100%; max-width:520px; margin:0 auto; }
+
+  /* placar fixo no topo */
+  .qse-score{ display:flex; align-items:center; justify-content:center; gap:clamp(14px,5vw,30px); margin:0 auto 16px; transition:opacity .25s ease, transform .25s ease; }
+  .qse-score.hide{ opacity:0; transform:translateY(-6px); pointer-events:none; }
+  .qse-pl{ display:flex; align-items:baseline; gap:10px; }
+  .qse-pn{ font-size:11.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--text-dim); font-weight:500; }
+  .qse-pv{
+    display:inline-block; min-width:.7em; text-align:center; font-family:'Fraunces',serif; font-style:italic;
+    font-size:clamp(26px,7vw,34px); color:var(--crono-champagne); font-variant-numeric:tabular-nums;
+    text-shadow:0 0 18px rgba(232,167,152,.35);
+  }
+  .qse-pv.bump{ animation:qseBump .42s cubic-bezier(.22,.8,.2,1); }
+  @keyframes qseBump{ 0%{ transform:scale(1); } 40%{ transform:scale(1.4); color:var(--pink); } 100%{ transform:scale(1); } }
+  .qse-sh{ color:var(--pink); opacity:.65; font-size:15px; }
+
+  /* cartão com as telas empilhadas (altura estável, só troca com fade) */
+  .qse-card{ max-width:520px; padding:36px 28px 30px; }
+  .qse-card .crono-subtitle{ margin-bottom:22px; }
+  .qse-views{ display:grid; }
+  .qse-view{
+    grid-area:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    opacity:0; visibility:hidden; pointer-events:none; transform:translateY(8px);
+    transition:opacity .14s ease, transform .14s ease, visibility 0s linear .14s;
+  }
+  .qse-view.on{
+    opacity:1; visibility:visible; pointer-events:auto; transform:none;
+    transition:opacity .22s ease .1s, transform .26s cubic-bezier(.22,.8,.2,1) .1s, visibility 0s;
+  }
+
+  /* tela inicial */
+  .qse-group{ width:100%; margin-bottom:20px; }
+  .qse-label{ font-size:11px; letter-spacing:2.6px; text-transform:uppercase; color:var(--text-dim); margin:0 0 10px; }
+  .qse-players{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .qse-cats, .qse-times{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .qse-opt{
+    appearance:none; -webkit-appearance:none; font-family:'Work Sans',sans-serif; color:var(--crono-champagne);
+    background:rgba(255,255,255,0.03); border:1px solid rgba(232,167,152,0.3); border-radius:18px; cursor:pointer;
+    min-height:48px; padding:12px 8px; font-size:13px; letter-spacing:.4px; -webkit-tap-highlight-color:transparent;
+    transition:background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease;
+  }
+  .qse-opt:hover{ border-color:var(--pink); }
+  .qse-opt:active{ transform:scale(.97); }
+  .qse-opt.sel{
+    background:linear-gradient(180deg,#7A1210,#4A0605); border-color:var(--pink); color:#FBEDE4;
+    box-shadow:0 8px 22px rgba(122,18,16,.4), 0 0 18px rgba(232,167,152,.18);
+  }
+  .qse-player-btn{ font-family:'Fraunces',serif; font-style:italic; font-size:clamp(18px,5vw,22px); min-height:58px; border-radius:20px; }
+  .qse-time-opt{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.1; }
+  .qse-time-opt b{ font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:22px; }
+  .qse-time-opt small{ font-size:10.5px; letter-spacing:.8px; opacity:.8; }
+  .qse-start{ margin-top:4px; }
+  .qse-start:disabled{ opacity:.4; cursor:not-allowed; transform:none; box-shadow:0 12px 30px rgba(0,0,0,0.35); }
+  .qse-hint{ margin:12px 0 0; font-size:12px; letter-spacing:.5px; color:var(--text-dim); transition:opacity .2s ease; }
+  .qse-hint.off{ opacity:0; }
+
+  /* contagem regressiva */
+  .qse-count-who{ font-size:11.5px; letter-spacing:3px; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .qse-count-num{
+    display:flex; align-items:center; justify-content:center; min-height:1.15em; padding:30px 0;
+    font-family:'Fraunces',serif; font-style:italic; font-size:clamp(88px,26vw,140px); line-height:1;
+    color:var(--crono-champagne); text-shadow:0 0 40px rgba(232,167,152,.55);
+  }
+  .qse-count-num.word{ font-size:clamp(44px,13vw,70px); letter-spacing:1px; color:var(--pink); }
+  .qse-count-num.pop{ animation:qsePop .6s cubic-bezier(.22,.8,.2,1) both; }
+  @keyframes qsePop{ 0%{ opacity:0; transform:scale(.6); } 30%{ opacity:1; transform:scale(1.08); } 100%{ opacity:1; transform:scale(1); } }
+
+  /* tela da mímica */
+  .qse-turn{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(22px,6vw,30px); letter-spacing:1.5px;
+    color:var(--pink); text-transform:uppercase; text-shadow:0 0 18px rgba(232,167,152,.35); margin:0 0 4px;
+  }
+  .qse-guesser{ font-size:12px; color:var(--text-dim); letter-spacing:.6px; margin:0 0 16px; }
+  .qse-word-card{
+    position:relative; width:100%; min-height:150px; padding:24px 18px 22px; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    border:1px solid rgba(232,167,152,.28); border-radius:24px;
+    background:radial-gradient(circle at 50% 40%, rgba(178,58,46,.16), rgba(0,0,0,.5) 75%);
+    box-shadow:inset 0 0 50px rgba(0,0,0,.55), 0 12px 30px rgba(0,0,0,.4);
+  }
+  .qse-word-card.flash{ animation:qseFlash .5s ease-out; }
+  @keyframes qseFlash{
+    0%{ border-color:var(--pink); box-shadow:inset 0 0 50px rgba(0,0,0,.55), 0 0 38px rgba(232,167,152,.55); }
+    100%{ border-color:rgba(232,167,152,.28); box-shadow:inset 0 0 50px rgba(0,0,0,.55), 0 12px 30px rgba(0,0,0,.4); }
+  }
+  .qse-emoji{ font-size:26px; line-height:1; filter:drop-shadow(0 0 10px rgba(232,167,152,.35)); }
+  .qse-word{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(28px,8.4vw,44px); line-height:1.15;
+    color:var(--crono-champagne); text-transform:uppercase; letter-spacing:.5px; overflow-wrap:anywhere;
+    text-shadow:0 0 28px rgba(232,167,152,.4);
+  }
+  .qse-word::before{ content:"\201C"; color:var(--pink); opacity:.6; margin-right:.08em; }
+  .qse-word::after{ content:"\201D"; color:var(--pink); opacity:.6; margin-left:.08em; }
+  .qse-word.rev{ animation:qseReveal .34s cubic-bezier(.22,.8,.2,1) both; }
+  .qse-word.slide{ animation:qseSlide .22s cubic-bezier(.22,.8,.2,1) both; }
+  @keyframes qseReveal{ from{ opacity:0; transform:scale(.9); filter:blur(4px); } to{ opacity:1; transform:none; filter:blur(0); } }
+  @keyframes qseSlide{ from{ opacity:0; transform:translateX(22px); } to{ opacity:1; transform:none; } }
+  .qse-plus{
+    position:absolute; left:50%; top:24%; z-index:3; opacity:0; pointer-events:none;
+    font-family:'Fraunces',serif; font-style:italic; font-size:34px; color:var(--pink); text-shadow:0 0 22px rgba(232,167,152,.7);
+  }
+  .qse-plus.go{ animation:qsePlus .7s ease-out both; }
+  @keyframes qsePlus{
+    0%{ opacity:0; transform:translate(-50%,-10%) scale(.7); }
+    25%{ opacity:1; transform:translate(-50%,-50%) scale(1.1); }
+    100%{ opacity:0; transform:translate(-50%,-130%) scale(1); }
+  }
+  .qse-spark{
+    position:absolute; left:50%; top:50%; z-index:4; font-size:14px; color:var(--pink); pointer-events:none; opacity:0;
+    animation:qseSpark .7s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes qseSpark{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(.4); }
+    20%{ opacity:1; }
+    100%{ opacity:0; transform:translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1); }
+  }
+  .qse-say{ margin:16px 0 6px; font-size:13px; letter-spacing:.8px; color:var(--text-dim); }
+  .qse-time{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:clamp(52px,15vw,76px); line-height:1.05;
+    color:var(--crono-champagne); font-variant-numeric:tabular-nums; letter-spacing:1px;
+    text-shadow:0 0 30px rgba(232,167,152,.45), 0 2px 20px rgba(0,0,0,.5); transition:color .25s ease;
+  }
+  .qse-time.warn{ color:#F08A7A; text-shadow:0 0 30px rgba(224,90,72,.65), 0 2px 20px rgba(0,0,0,.5); }
+  .qse-time.beat{ animation:qseBeat .5s ease-out; }
+  @keyframes qseBeat{ 0%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+  .qse-bar{ width:100%; height:3px; border-radius:3px; background:rgba(232,167,152,.15); overflow:hidden; margin:2px 0 20px; }
+  .qse-bar i{ display:block; width:100%; height:100%; border-radius:3px; transform-origin:left; background:linear-gradient(90deg,#7A1210,var(--pink)); }
+  .qse-actions{ display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+  .qse-act{
+    appearance:none; -webkit-appearance:none; border:0; border-radius:30px; min-height:56px; padding:14px 12px; cursor:pointer;
+    font-family:'Work Sans',sans-serif; font-size:13.5px; font-weight:600; letter-spacing:1.1px; -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .qse-act:active{ transform:scale(.96); }
+  .qse-act.ok{ background:linear-gradient(180deg,#F6ECDA,var(--paper)); color:#3A2418; box-shadow:0 12px 30px rgba(0,0,0,.35), 0 0 22px rgba(232,167,152,.25); }
+  .qse-act.ok:hover{ transform:translateY(-2px); }
+  .qse-act.skip{ background:rgba(255,255,255,.03); color:var(--crono-champagne); border:1px solid rgba(232,167,152,.35); }
+  .qse-act.skip:hover{ border-color:var(--pink); color:var(--pink); }
+  .qse-act.unknown{
+    grid-column:1 / -1; min-height:46px; padding:11px 12px; font-size:12px; letter-spacing:1.6px;
+    background:transparent; color:rgba(234,217,184,.72); border:1px dashed rgba(232,167,152,.3);
+  }
+  .qse-act.unknown:hover{ border-color:rgba(232,167,152,.65); color:var(--crono-champagne); background:rgba(232,167,152,.05); }
+  .qse-act:disabled{ opacity:.5; pointer-events:none; }
+
+  /* tempo esgotado */
+  .qse-timeup{
+    position:absolute; inset:0; z-index:5; border-radius:inherit; display:flex; align-items:center; justify-content:center;
+    background:rgba(18,12,10,.92); opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .18s ease, visibility 0s linear .18s;
+  }
+  .qse-timeup.show{ opacity:1; visibility:visible; pointer-events:auto; transition:opacity .18s ease; }
+  .qse-timeup h3{
+    margin:0; padding:0 16px; text-align:center; font-family:'Fraunces',serif; font-style:italic; font-weight:600;
+    font-size:clamp(24px,7vw,32px); letter-spacing:1px; text-transform:uppercase; color:var(--pink); text-shadow:0 0 24px rgba(232,167,152,.5);
+  }
+  .qse-timeup .clk{ display:inline-block; margin-right:6px; }
+  .qse-timeup.show h3{ animation:qseSlam .42s cubic-bezier(.2,1.3,.4,1) both; }
+  .qse-timeup.show .clk{ animation:qseRing .6s ease-in-out .1s both; }
+  @keyframes qseSlam{ from{ opacity:0; transform:scale(1.5); } to{ opacity:1; transform:scale(1); } }
+  @keyframes qseRing{
+    0%,100%{ transform:rotate(0); } 15%{ transform:rotate(-16deg); } 30%{ transform:rotate(16deg); }
+    45%{ transform:rotate(-11deg); } 60%{ transform:rotate(11deg); } 75%{ transform:rotate(-5deg); }
+  }
+
+  /* fim da vez e resultado final */
+  .qse-end-title{
+    margin:0 0 8px; font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(26px,7vw,36px);
+    color:var(--crono-champagne); text-shadow:0 2px 20px rgba(232,167,152,.3), 0 0 40px rgba(89,5,3,.35);
+  }
+  .qse-wait{ width:100%; margin:0 0 20px; transition:opacity .2s ease; }
+  .qse-wait.off{ display:none; }
+  .qse-wait-lbl{ margin:0 0 4px; font-size:11.5px; letter-spacing:2.2px; text-transform:uppercase; color:var(--text-dim); }
+  .qse-wait-num{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:clamp(46px,13vw,64px); line-height:1.05;
+    color:var(--crono-champagne); font-variant-numeric:tabular-nums; text-shadow:0 0 26px rgba(232,167,152,.4);
+  }
+  .qse-wait.done .qse-wait-num{ color:var(--pink); }
+  #qseNext:disabled{ opacity:.4; cursor:not-allowed; transform:none; box-shadow:0 12px 30px rgba(0,0,0,0.35); }
+  .qse-end-sub{ margin:0 0 22px; color:var(--text-dim); font-size:13px; letter-spacing:.6px; }
+  .qse-final-title{ text-transform:uppercase; letter-spacing:1.5px; font-size:clamp(24px,6.4vw,32px); margin-bottom:14px; }
+  .qse-final{ display:flex; align-items:center; justify-content:center; gap:clamp(16px,6vw,36px); margin:6px 0 18px; }
+  .qse-fp{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:84px; }
+  .qse-fn{ font-size:12px; letter-spacing:2.6px; text-transform:uppercase; color:var(--text-dim); }
+  .qse-fv{ font-family:'Fraunces',serif; font-style:italic; font-size:clamp(46px,13vw,64px); line-height:1; color:var(--crono-champagne); text-shadow:0 0 24px rgba(232,167,152,.3); }
+  .qse-fl{ font-size:12.5px; color:var(--text-dim); letter-spacing:.4px; }
+  .qse-fp.win .qse-fv{ color:var(--pink); text-shadow:0 0 30px rgba(232,167,152,.65); }
+  .qse-winner{ margin:0 0 24px; font-family:'Fraunces',serif; font-style:italic; font-weight:600; font-size:clamp(22px,6.4vw,30px); letter-spacing:1px; color:var(--pink); text-shadow:0 0 22px rgba(232,167,152,.4); }
+  .qse-view.on .qse-fp, .qse-view.on .qse-winner{ animation:qseRise .45s cubic-bezier(.22,.8,.2,1) both; }
+  .qse-view.on .qse-fp:last-child{ animation-delay:.08s; }
+  .qse-view.on .qse-winner{ animation-delay:.16s; }
+  @keyframes qseRise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+  .qse-exit::before{ content:none !important; }
+
+  @media (max-width:480px){
+    .qse-card{ padding:26px 16px 22px; border-radius:26px; }
+    .qse-cats, .qse-times{ gap:8px; }
+    .qse-opt{ font-size:12.5px; padding:11px 4px; }
+    .qse-player-btn{ font-size:20px; padding:12px 8px; }
+    .qse-act{ min-height:58px; font-size:13px; }
+    .qse-word-card{ padding:20px 12px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .qse-view, .qse-view.on{ transition:opacity .01s linear, visibility 0s; transform:none; }
+    .qse-word.rev, .qse-word.slide, .qse-count-num.pop, .qse-plus.go, .qse-spark, .qse-time.beat, .qse-word-card.flash,
+    .qse-timeup.show h3, .qse-timeup.show .clk, .qse-view.on .qse-fp, .qse-view.on .qse-winner, .qse-pv.bump{ animation:none; }
+  }
+
+  /* --- específico do Quem Sou Eu? --- */
+  .qse-how{ margin:-8px 0 20px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:var(--text-dim); max-width:380px; }
+  .qse-how b{ color:var(--crono-champagne); font-weight:600; }
+  .qse-cats{ grid-template-columns:1fr 1fr; }
+  .qse-cats .qse-opt{ font-size:12.5px; line-height:1.25; }
+  .qse-cats .qse-opt.wide{ grid-column:1 / -1; }
+  .qse-tag{
+    font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:var(--text-dim); padding:6px 14px; border-radius:999px;
+    border:1px solid rgba(232,167,152,.3); background:rgba(0,0,0,.28);
+  }
+  .qse-word{ font-size:clamp(26px,7.6vw,40px); }
+  .qse-word.long{ font-size:clamp(20px,5.6vw,28px); }
+  .qse-word-card.rule{ border-color:rgba(240,138,122,.55); }
+  .qse-say.rule{ color:#F08A7A; }
+  .qse-act.laugh{
+    grid-column:1 / -1; min-height:46px; padding:11px 12px; font-size:12.5px; letter-spacing:1.2px;
+    background:rgba(240,138,122,.08); color:#F6B3A6; border:1px solid rgba(240,138,122,.45);
+  }
+  .qse-act.laugh:hover{ background:rgba(240,138,122,.16); }
+  .qse-act.laugh[hidden]{ display:none; }
+  .qse-plus.neg{ color:#F08A7A; text-shadow:0 0 22px rgba(224,90,72,.7); }
 </style>
 </head>
 <body>
@@ -2543,6 +2777,11 @@
         <button class="game-card" data-jump="mimica" type="button">
           <span class="game-icon" style="background:linear-gradient(160deg,#590503,#B4657A);">🎭</span>
           <span class="game-label">Mímica</span>
+        </button>
+
+        <button class="game-card" data-jump="quemsoueu" type="button">
+          <span class="game-icon" style="background:linear-gradient(160deg,#4A0605,#B4657A);">🤔</span>
+          <span class="game-label">Quem Sou Eu?</span>
         </button>
       </div>
 
@@ -2949,6 +3188,7 @@
               <div class="mim-actions">
                 <button class="mim-act ok" id="mimOk" type="button">✓ ACERTOU</button>
                 <button class="mim-act skip" id="mimSkip" type="button">→ PASSAR</button>
+                <button class="mim-act unknown" id="mimUnknown" type="button">↻ NÃO CONHEÇO</button>
               </div>
             </div>
 
@@ -2988,6 +3228,140 @@
         </div>
 
         <button class="reveal-btn show" id="mimBackBtn" type="button" style="margin-top:26px;">voltar aos mini games ♥</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA QUEM SOU EU? -->
+  <section class="screen" data-screen="quemsoueu" data-sub="true">
+    <div class="screen-inner">
+      <span class="crono-petal" style="left:6%; top:16%; font-size:20px; color:rgba(232,167,152,.28); animation-delay:0s;">♥</span>
+      <span class="crono-petal" style="right:8%; top:22%; font-size:14px; color:rgba(180,101,122,.3); animation-delay:1.2s;">♥</span>
+      <span class="crono-petal" style="left:12%; bottom:18%; font-size:16px; color:rgba(232,167,152,.22); animation-delay:2.4s;">❀</span>
+      <span class="crono-petal" style="right:10%; bottom:24%; font-size:22px; color:rgba(89,5,3,.4); animation-delay:.8s;">♥</span>
+      <span class="crono-petal" style="left:3%; top:52%; font-size:12px; color:rgba(232,167,152,.25); animation-delay:3.2s;">❀</span>
+      <span class="crono-petal" style="right:4%; top:48%; font-size:18px; color:rgba(180,101,122,.28); animation-delay:1.8s;">♥</span>
+
+      <div class="qse-wrap">
+        <!-- placar sempre no topo -->
+        <div class="qse-score hide" id="qseScore">
+          <div class="qse-pl"><span class="qse-pn">Andrey</span><span class="qse-pv" id="qseSA">0</span></div>
+          <span class="qse-sh">♡</span>
+          <div class="qse-pl"><span class="qse-pn">Gica</span><span class="qse-pv" id="qseSG">0</span></div>
+        </div>
+
+        <div class="crono-card qse-card" id="qseCard">
+          <span class="crono-sparkle crono-sparkle-1">♥</span>
+          <span class="crono-sparkle crono-sparkle-2">♥</span>
+
+          <div class="qse-views">
+
+            <!-- 1. TELA INICIAL -->
+            <div class="qse-view on" id="qseV-setup">
+              <h2 class="crono-title">Quem Sou Eu?</h2>
+              <div class="finale-divider crono-title-divider"><span class="line"></span><span class="heart">♥</span><span class="line"></span></div>
+              <p class="crono-subtitle">descubra quem (ou o quê) você é só com perguntas de sim ou não ♡</p>
+              <p class="qse-how">Quem responde segura o celular e vê a palavra. Quem adivinha faz perguntas e só ouve <b>sim</b> ou <b>não</b> até descobrir!</p>
+
+              <div class="qse-group">
+                <p class="qse-label">quem adivinha primeiro</p>
+                <div class="qse-players">
+                  <button class="qse-opt qse-player-btn" type="button" data-first="andrey">Andrey</button>
+                  <button class="qse-opt qse-player-btn" type="button" data-first="gica">Gica</button>
+                </div>
+              </div>
+
+              <div class="qse-group">
+                <p class="qse-label">categoria</p>
+                <div class="qse-cats">
+                  <button class="qse-opt wide" type="button" data-cat="aleatorio">🎲 Aleatório</button>
+                  <button class="qse-opt" type="button" data-cat="profissoes">💼 Profissões</button>
+                  <button class="qse-opt" type="button" data-cat="animais">🐾 Animais</button>
+                  <button class="qse-opt" type="button" data-cat="desenhos">🧸 Personagens de desenhos</button>
+                  <button class="qse-opt" type="button" data-cat="objetos">📦 Objeto</button>
+                  <button class="qse-opt" type="button" data-cat="comidas">🍕 Comidas</button>
+                  <button class="qse-opt" type="button" data-cat="cantores">🎤 Cantores e artistas brasileiros</button>
+                  <button class="qse-opt" type="button" data-cat="natureza">🌿 Natureza</button>
+                  <button class="qse-opt" type="button" data-cat="proibido">😐 Proibido rir</button>
+                  <button class="qse-opt wide" type="button" data-cat="apps">📱 Aplicativos e redes sociais</button>
+                </div>
+              </div>
+
+              <div class="qse-group">
+                <p class="qse-label">tempo por palavra</p>
+                <div class="qse-times">
+                  <button class="qse-opt qse-time-opt" type="button" data-secs="60"><b>60</b><small>segundos</small></button>
+                  <button class="qse-opt qse-time-opt" type="button" data-secs="90"><b>90</b><small>segundos</small></button>
+                  <button class="qse-opt qse-time-opt" type="button" data-secs="120"><b>120</b><small>segundos</small></button>
+                </div>
+              </div>
+
+              <button class="crono-main-btn qse-start" id="qseStart" type="button" disabled>Começar</button>
+              <p class="qse-hint" id="qseHint">escolha quem adivinha primeiro ♥</p>
+            </div>
+
+            <!-- 2. CONTAGEM REGRESSIVA -->
+            <div class="qse-view" id="qseV-count">
+              <div class="qse-count-who" id="qseCountWho">Gica adivinha</div>
+              <div class="qse-count-num" id="qseCountNum">3</div>
+            </div>
+
+            <!-- 3. TELA DO JOGO -->
+            <div class="qse-view" id="qseV-play">
+              <h3 class="qse-turn" id="qseTurn">Gica adivinha</h3>
+              <p class="qse-guesser" id="qseGuesser">Andrey vê a palavra e responde sim ou não ♥</p>
+              <div class="qse-word-card" id="qseWordCard">
+                <span class="qse-plus" id="qsePlus">+1 ♥</span>
+                <span class="qse-tag" id="qseTag">🎲 Aleatório</span>
+                <div class="qse-word" id="qseWord"></div>
+              </div>
+              <p class="qse-say" id="qseSay">Responda só com sim ou não!</p>
+              <div class="qse-time" id="qseTime">01:00</div>
+              <div class="qse-bar"><i id="qseBar"></i></div>
+              <div class="qse-actions">
+                <button class="qse-act ok" id="qseOk" type="button">✓ ACERTEI</button>
+                <button class="qse-act skip" id="qseSkip" type="button">→ PASSAR</button>
+                <button class="qse-act laugh" id="qseLaugh" type="button" hidden>😂 RIU! (−1 ponto)</button>
+                <button class="qse-act unknown" id="qseUnknown" type="button">↻ NÃO CONHEÇO (+5s)</button>
+              </div>
+            </div>
+
+            <!-- 6. FIM DA VEZ -->
+            <div class="qse-view" id="qseV-end">
+              <h3 class="qse-end-title" id="qseEndTitle">Fim da vez da Gica</h3>
+              <p class="qse-end-sub" id="qseEndSub"></p>
+              <div class="finale-divider crono-title-divider" style="width:100%; margin-bottom:22px;"><span class="line"></span><span class="heart">♥</span><span class="line"></span></div>
+              <div class="qse-wait" id="qseWait">
+                <p class="qse-wait-lbl" id="qseWaitLbl">próxima vez liberada em</p>
+                <div class="qse-wait-num" id="qseWaitNum">00:10</div>
+                <div class="qse-bar"><i id="qseWaitBar"></i></div>
+              </div>
+              <button class="crono-main-btn" id="qseNext" type="button">Próxima vez</button>
+            </div>
+
+            <!-- 8. RESULTADO FINAL -->
+            <div class="qse-view" id="qseV-final">
+              <h2 class="crono-title qse-final-title">🏆 Fim de jogo</h2>
+              <div class="finale-divider crono-title-divider" style="width:100%;"><span class="line"></span><span class="heart">♥</span><span class="line"></span></div>
+              <div class="qse-final">
+                <div class="qse-fp" id="qseFA"><span class="qse-fn">Andrey</span><span class="qse-fv" id="qseFAv">0</span><span class="qse-fl" id="qseFAl">pontos</span></div>
+                <span class="qse-sh">♡</span>
+                <div class="qse-fp" id="qseFG"><span class="qse-fn">Gica</span><span class="qse-fv" id="qseFGv">0</span><span class="qse-fl" id="qseFGl">pontos</span></div>
+              </div>
+              <p class="qse-winner" id="qseWinner">EMPATE! ♡</p>
+              <div class="crono-controls">
+                <button class="crono-main-btn" id="qseAgain" type="button">Jogar novamente</button>
+                <button class="crono-reset-btn qse-exit" id="qseExit" type="button">Mini games</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- animação especial de tempo esgotado -->
+          <div class="qse-timeup" id="qseTimeUp"><h3><span class="clk">⏰</span> Tempo esgotado!</h3></div>
+        </div>
+
+        <button class="reveal-btn show" id="qseBackBtn" type="button" style="margin-top:26px;">voltar aos mini games ♥</button>
       </div>
     </div>
   </section>
@@ -6619,6 +6993,8 @@
     const RESET_TIMER_ON_HIT = true;
     // Espera obrigatória (em segundos) antes de a vez passar para o outro jogador.
     const PASS_WAIT_SECS = 10;
+    // Segundos acrescentados ao cronômetro quando clicam em "Não conheço".
+    const UNKNOWN_BONUS_SECS = 5;
 
     const BANK = {
       animais: [
@@ -6626,32 +7002,138 @@
         'girafa','tartaruga','sapo','morcego','urso','canguru','borboleta','tubarão','golfinho','polvo',
         'caranguejo','coruja','pato','porco','vaca','ovelha','aranha','minhoca','camaleão','jacaré',
         'panda','gorila','flamingo','avestruz','pavão','lobo','raposa','camelo','esquilo','abelha',
-        'papagaio','beija-flor','hipopótamo','rinoceronte','preguiça','tucano'
+        'papagaio','beija-flor','hipopótamo','rinoceronte','preguiça','tucano',
+        'cisne','foca','baleia','leopardo','tigre','zebra','hiena','crocodilo','lagarto','iguana',
+        'peixe','lula','água-viva','estrela-do-mar','cavalo-marinho','joaninha','formiga','mosquito','grilo','escorpião',
+        'caracol','lesma','pombo','águia','cegonha','pelicano','galo','peru','cabra','burro',
+        'hamster','rato','castor','lontra','morsa','pinguim bebê','coala','lhama','tamanduá','tatu',
+        'onça','jaguatirica','arara','canário','ouriço','alce','veado','gambá','pônei','bicho-preguiça',
+        'chimpanzé','touro','bezerro','leitão','carneiro','bode','pintinho','patinho','ganso','periquito',
+        'falcão','urubu','andorinha','camundongo','lebre','porquinho-da-índia','capivara','urso-polar','guepardo','pantera',
+        'javali','alpaca','cervo','jabuti','cascavel','sucuri','rã','salamandra','orca','siri',
+        'lagosta','camarão','leão-marinho','arraia','enguia','piranha','peixe-palhaço','sardinha','atum','vespa'
       ],
       acoes: [
         'dormir','correr','dançar','nadar','comer','cozinhar','escovar os dentes','tomar banho','dirigir','jogar futebol',
         'pular corda','tocar violão','cantar no chuveiro','lavar louça','fazer compras','andar de bicicleta','pescar','tirar selfie','malhar','jogar videogame',
         'ler um livro','assistir TV','pentear o cabelo','passar maquiagem','fazer pipoca','soprar velas','abrir presente','tomar sorvete','andar de skate','fazer yoga',
         'pintar um quadro','varrer a casa','falar ao telefone','espirrar','bocejar','escalar montanha','surfar','jogar boliche','patinar','tocar piano',
-        'fazer café','passar roupa','regar plantas','mandar beijo','fazer massagem','jogar basquete','andar a cavalo'
+        'fazer café','passar roupa','regar plantas','mandar beijo','fazer massagem','jogar basquete','andar a cavalo',
+        'tomar chuva','empurrar um carro','fazer uma tatuagem','cortar cebola','quebrar um ovo','abrir uma garrafa','montar uma barraca','plantar uma árvore','fazer uma ligação','mandar mensagem',
+        'escrever uma carta','jogar sinuca','jogar tênis','jogar vôlei','remar um barco','andar na corda bamba','fazer malabarismo','tocar bateria','tocar flauta','dar uma entrevista',
+        'fazer um discurso','pedir pizza','lavar o carro','trocar uma lâmpada','trocar o pneu','secar o cabelo','cortar as unhas','fazer a barba','passar protetor solar','tomar remédio',
+        'fazer uma prova','assoprar bolhas de sabão','empinar pipa','pegar um ônibus','esperar no ponto','carregar compras pesadas','varrer folhas','costurar um botão','dar banho no cachorro','passear com o cachorro',
+        'fazer cooper','subir de escada rolante','tomar um susto','chorar de rir','roncar','sonhar acordado','pedir silêncio','comer pimenta','fazer bolo','jogar cartas',
+        'pular','saltar corda','andar','caminhar na ponta dos pés','engatinhar','rastejar','mergulhar','boia na piscina','remar','pedalar',
+        'estacionar','acelerar','frear','andar de moto','esquiar','escalar','subir escadas','descer escadas','tropeçar','cair',
+        'levantar','sentar','deitar','acordar','espreguiçar','sonhar','beber água','tomar café','mastigar chiclete','chupar pirulito',
+        'lamber sorvete','assoprar vela','apagar vela','acender fósforo','fritar ovo','mexer panela','descascar banana','espremer limão','enxugar prato','abrir geladeira',
+        'fechar geladeira','passar manteiga no pão','preparar sanduíche','morder maçã','abrir lata','descascar laranja','passar fio dental','lavar o rosto','lavar cabelo','pentear cabelo',
+        'secar cabelo','fazer maquiagem','passar batom','passar perfume','cortar unhas','pintar unhas','fazer barba','barbear a cabeça','vestir camiseta','vestir calça',
+        'calçar sapato','amarrar cadarço','abrir guarda-chuva','fechar guarda-chuva','colocar óculos','tirar óculos','abrir mochila','fechar zíper','arrumar cama','dobrar roupas',
+        'lavar roupa','estender roupa','varrer chão','passar pano','aspirar pó','tirar poeira','limpar janela','limpar espelho','jogar lixo fora','separar reciclagem',
+        'plantar árvore','cavar buraco','cortar grama','podar planta','colher fruta','cheirar flor','abraçar','beijar','dar aperto de mão','dar tchau',
+        'bater palmas','estalar dedos','apontar','fazer joinha','cumprimentar','acenar','fazer coração com as mãos','fazer careta','piscar','sorrir',
+        'gargalhar','chorar','soluçar','gritar','sussurrar','assobiar','cantar','dançar funk','dançar forró','dançar valsa',
+        'dançar balé','sambar','rebolar','girar','fazer pirueta','tocar guitarra','tocar violino','tocar trompete','tocar sanfona','bater tambor',
+        'reger orquestra','ouvir música','colocar fones','gravar vídeo','tirar foto','fazer selfie','filmar','editar vídeo','digitar','usar mouse',
+        'mexer no celular','fazer ligação','atender telefone','tirar print','carregar celular','desligar despertador','ler livro','virar página','escrever carta','desenhar',
+        'pintar quadro','apagar lousa','escrever na lousa','estudar','fazer prova','colar na prova','levantar a mão','carimbar papel','assinar documento','embrulhar presente',
+        'amarrar fita','recortar papel','colar papel','montar quebra-cabeça','contar dinheiro','pagar conta','passar cartão','sacar dinheiro','guardar dinheiro','comprar roupa',
+        'experimentar sapato','procurar chave','abrir porta','trancar porta','bater na porta','tocar campainha','abrir janela','fechar cortina','acender luz','apagar luz',
+        'trocar lâmpada','consertar torneira','apertar parafuso','martelar prego','serrar madeira','pintar parede','carregar caixa','empurrar carrinho','puxar corda','levantar peso',
+        'fazer flexão','fazer abdominal','fazer agachamento','fazer polichinelo','alongar','meditar','fazer ioga','lutar boxe','dar soco','dar chute',
+        'defender golpe','chutar bola','cabecear bola','defender pênalti','cobrar falta','comemorar gol','arremessar bola','driblar bola','sacar no vôlei','jogar pingue-pongue',
+        'jogar golfe','arremessar dardo','soltar pipa','brincar de esconde-esconde','brincar de pega-pega','pular amarelinha','brincar de bambolê','fazer bolha de sabão','construir castelo de areia','enterrar os pés na areia',
+        'jogar rede de pesca','montar barraca','acender fogueira','assar marshmallow','usar binóculos','olhar no telescópio','olhar com lupa','observar estrelas','tomar sol','espantar mosquito',
+        'coçar a cabeça','coçar as costas','tossir','assoar nariz','ter soluço','sentir frio','sentir calor','tremer de medo','ficar assustado','se esconder',
+        'fugir','perseguir alguém','procurar alguém','se perder','pedir socorro','pedir desculpas','implorar','rezar','fazer promessa','agradecer',
+        'ficar bravo','fazer birra','ter ciúmes','sentir vergonha'
       ],
       profissoes: [
         'médico','professor','jogador de futebol','cozinheiro','motorista','fotógrafo','policial','bombeiro','astronauta','dentista',
         'padeiro','cabeleireiro','garçom','pintor','jardineiro','cantor','mágico','palhaço','piloto de avião','enfermeiro',
         'veterinário','juiz','mecânico','DJ','bailarino','pescador','carteiro','advogado','engenheiro','costureiro',
-        'açougueiro','barbeiro','eletricista','encanador','jornalista','apresentador de TV','maquiador','personal trainer','salva-vidas','pedreiro'
+        'açougueiro','barbeiro','eletricista','encanador','jornalista','apresentador de TV','maquiador','personal trainer','salva-vidas','pedreiro',
+        'arquiteto','cientista','músico','ator','atriz','modelo','segurança','faxineiro','vendedor','caixa de supermercado',
+        'recepcionista','secretária','professor de dança','treinador','árbitro','narrador de futebol','atleta','nadador','ciclista','lutador',
+        'bailarina de balé','escultor','escritor','poeta','cantora de ópera','maestro','chef de cozinha','sommelier','barista','confeiteiro',
+        'sorveteiro','pizzaiolo','entregador','taxista','caminhoneiro','marinheiro','comissário de bordo','guarda de trânsito','detetive','espião',
+        'ladrão','agricultor','vaqueiro','lenhador','mineiro','soldado','astrólogo','psicólogo','fisioterapeuta',
+        'farmacêutico','nutricionista','cirurgião','pediatra','cardiologista','oftalmologista','dermatologista','ortopedista','radiologista','paramédico',
+        'socorrista','técnico de enfermagem','professor de educação física','professor de música','diretor de escola','bibliotecário','químico','biólogo','físico','astrônomo',
+        'arqueólogo','historiador','geógrafo','matemático','engenheiro civil','engenheiro elétrico','engenheiro mecânico','designer de interiores','servente de pedreiro','pintor de paredes',
+        'carpinteiro','marceneiro','serralheiro','soldador','vidraceiro','azulejista','mestre de obras','paisagista','fazendeiro','tratorista',
+        'apicultor','zootecnista','investigador','vigilante','controlador de voo','motorista de ônibus','motorista de caminhão','motorista de aplicativo','motoboy','ciclista entregador',
+        'borracheiro','frentista','lavador de carros','maquinista de trem','capitão de navio','garçonete','churrasqueiro','peixeiro','barman','feirante',
+        'florista','manicure','esteticista','designer de sobrancelhas','lash designer','tatuador','massagista','cinegrafista','cantora','dançarino',
+        'guitarrista','baterista','pianista','repórter','locutor de rádio','influenciador digital','youtuber','streamer','comediante','acrobata',
+        'malabarista','goleiro','técnico de futebol','árbitro de futebol','jogador de basquete','tenista','boxeador','lutador de mma','instrutor de ioga','programador',
+        'designer gráfico','desenvolvedor de jogos','técnico de informática','promotor','contador','banqueiro','corretor de imóveis','secretário'
       ],
       personagens: [
         'zumbi','robô','super-herói','Neymar','jogador perdendo um pênalti','pessoa atrasada','pessoa com medo','pessoa apaixonada','pessoa tentando não rir','pessoa com muito sono',
         'fantasma','pirata','princesa','vampiro','bruxa','sereia','ninja','cowboy','múmia','alienígena',
         'Batman','Homem-Aranha','pessoa presa no elevador','pessoa com fome','pessoa com calor','pessoa com frio','pessoa pisando em um lego','pessoa perdida','pessoa com soluço','pessoa ouvindo fofoca',
-        'pessoa na fila do banco','pessoa tropeçando','pessoa vendo filme de terror','pessoa surpresa com um presente','pessoa com muita preguiça','pessoa dançando no show','pessoa acordando cedo','gigante'
+        'pessoa na fila do banco','pessoa tropeçando','pessoa vendo filme de terror','pessoa surpresa com um presente','pessoa com muita preguiça','pessoa dançando no show','pessoa acordando cedo','gigante','Chaves','Branca de Neve',
+        'Cinderela','Papai Noel','Coelhinho da Páscoa','Fada Madrinha','lobisomem','Saci','Curupira','Mula sem cabeça','Capitão América','Hulk',
+        'Homem de Ferro','Mulher-Maravilha','Super-Homem','Coringa','Pinóquio','Peter Pan','Mickey','Pikachu','Mario','Sonic',
+        'Shrek','Rei Leão','Tarzan','Hércules','Zeca Pagodinho','Cristiano Ronaldo','Messi','pessoa tomando choque','pessoa esperando o ônibus','pessoa vendo o preço do mercado',
+        'pessoa que perdeu o celular','pessoa tentando abrir um pote','pessoa com dor de barriga','pessoa dançando funk','pessoa de ressaca','pessoa que levou um susto','pessoa cantando mal','pessoa sendo perseguida por uma abelha','pessoa sem sinal de internet','pessoa chegando atrasada na aula',
+        'pessoa que acabou de acordar','pessoa vendo o time perder','pessoa ganhando na loteria','pessoa descobrindo um segredo','pessoa fingindo que está bem','pessoa tentando ficar acordada','pessoa se escondendo','Thor','Viúva Negra','Gavião Arqueiro',
+        'Pantera Negra','Doutor Estranho','Feiticeira Escarlate','Loki','Thanos','Deadpool','Wolverine','Professor Xavier','Magneto','Tempestade',
+        'Ciclope','Jean Grey','Demolidor','Justiceiro','Robin','Superman','Flash','Aquaman','Arlequina','Mulher-Gato',
+        'Charada','Pinguim do Batman','Lanterna Verde','Supergirl','Batgirl','Lex Luthor','Darkseid','Adão Negro','Shazam','Arqueiro Verde',
+        'Mickey Mouse','Minnie Mouse','Pato Donald','Pateta','Pluto','Tio Patinhas','Zé Carioca','Pernalonga','Patolino','Piu-Piu',
+        'Frajola','Tom','Jerry','Scooby-Doo','Salsicha','Fred Flintstone','Barney Rubble','Popeye','Olívia Palito','Bob Esponja',
+        'Patrick Estrela','Lula Molusco','Seu Siriguejo','Sandy Bochechas','Plankton','Garfield','Odie','Snoopy','Charlie Brown','Peppa Pig',
+        'George Pig','Dora Aventureira','Botas','Galinha Pintadinha','Pocoyo','Masha','Urso da Masha','Quico','Chiquinha','Seu Madruga',
+        'Dona Florinda','Professor Girafales','Senhor Barriga','Chapolin Colorado','Mônica','Cebolinha','Cascão','Magali','Chico Bento','Franjinha',
+        'Bidu','Milena','Narizinho','Pedrinho do Sítio','Emília','Visconde de Sabugosa','Cuca','Fiona','Burro do Shrek','Gato de Botas',
+        'Lord Farquaad','Po do Kung Fu Panda','Mestre Shifu','Tigresa','Gru','Minion','Agnes de Meu Malvado Favorito','Lucy Wilde','Vector','Luigi',
+        'Princesa Peach','Bowser','Yoshi','Toad','Donkey Kong','Wario','Tails','Knuckles','Dr. Eggman','Shadow',
+        'Amy Rose','Charmander','Bulbasaur','Squirtle','Jigglypuff','Meowth','Mewtwo','Charizard','Eevee','Snorlax',
+        'Gengar','Psyduck','Kirby','Link de Zelda','Princesa Zelda','Ganondorf','Steve do Minecraft','Alex do Minecraft','Creeper','Enderman',
+        'Herobrine','Zumbi do Minecraft','Freddy Fazbear','Bonnie','Chica do FNAF','Foxy','Golden Freddy','Springtrap','Huggy Wuggy','Kissy Missy',
+        'CatNap','Bendy','Cuphead','Mugman','Among Us Tripulante','Among Us Impostor','Lara Croft','Kratos','Atreus','Master Chief',
+        'Pac-Man','Sub-Zero','Scorpion','Liu Kang','Raiden','Kitana','Johnny Cage','Ryu','Ken de Street Fighter','Chun-Li',
+        'Blanka','Elsa','Anna','Olaf','Kristoff','Sven','Rapunzel','Flynn Rider','Bela de A Bela e a Fera','Fera',
+        'Rainha Má','Aurora','Malévola','Ariel','Úrsula','Moana','Onze','Mike Wheeler','Dustin Henderson','Lucas Sinclair',
+        'Will Byers','Max Mayfield','Steve Harrington','Nancy Wheeler','Jonathan Byers','Joyce Byers','Jim Hopper','Robin Buckley','Eddie Munson','Billy Hargrove',
+        'Erica Sinclair','Murray Bauman','Dr. Brenner','Vecna','Demogorgon','Devorador de Mentes','Demodog','Barb','Argyle','Suzie',
+        'Bob Newby','Karen Wheeler','Ted Wheeler','Kali','Dr. Owens','Chrissy Cunningham','Alexei','Enzo','Holly Wheeler',
+        'Dart'
       ],
       casal: [
         'beijo','abraço','ciúmes','saudade','encontro','namoro','pedido de namoro','casamento','namorado','namorada',
         'jantar romântico','cinema a dois','beijo na testa','dançar juntinhos','mensagem de bom dia','chamada de vídeo','presente de aniversário','pedido de casamento','lua de mel','buquê de flores',
         'carta de amor','cafuné','dormir de conchinha','abraço apertado','andar de mãos dadas','cozinhar juntos','selfie do casal','fazer as pazes','surpresa romântica','ver o pôr do sol',
-        'piquenique','passeio na praia','viagem a dois','primeiro beijo','anel de compromisso','fazer cócegas','escolher um filme','dividir a sobremesa','áudio gigante no WhatsApp','ficar de mal'
+        'piquenique','passeio na praia','viagem a dois','primeiro beijo','anel de compromisso','fazer cócegas','escolher um filme','dividir a sobremesa','áudio gigante no WhatsApp','ficar de mal',
+        'ficar abraçadinho','roubar um beijo','beijo de despedida','beijo no pescoço','abraço por trás','olhar apaixonado','piscadinha','mandar coração','mandar um áudio com saudade','ligar de madrugada',
+        'conhecer os sogros','jantar com a família','primeiro encontro','aniversário de namoro','pedir desculpa','fazer uma surpresa','escrever bilhete','cantar para o amor','dançar na sala','assistir série juntos',
+        'maratonar filme','pedir comida juntos','dividir o cobertor','acordar juntinhos','café da manhã na cama','massagem nos pés','fazer carinho no cabelo','tirar foto juntos','postar foto do casal','escolher o presente',
+        'comprar flores','sorvete a dois','ir ao shopping','viagem de carro','passear no parque','fazer um pedido ao sol','ver as estrelas','jogar juntos','brincar de cócegas','segurar a mão',
+        'ficar com ciúmes','fazer drama','ficar emburrado','mimimi','dar um selinho','dizer eu te amo','fazer uma declaração','noite de pizza','foto de espelho a dois','dividir fone de ouvido',
+        'pedir em namoro','aceitar pedido de namoro','recusar pedido de namoro','pedir em casamento','colocar aliança','trocar alianças','casar no cartório','casar na igreja','entrar no altar','jogar buquê',
+        'pegar buquê','dançar na festa de casamento','cortar bolo de casamento','tirar foto de casamento','fazer lua de mel','brigar por ciúmes','sentir ciúmes','pedir desculpas ao parceiro','dar flores','receber flores',
+        'dar chocolates','receber chocolates','fazer surpresa romântica','preparar jantar romântico','jantar à luz de velas','acender velas românticas','lavar louça juntos','fazer café da manhã na cama','levar café na cama','dividir sobremesa',
+        'dividir pipoca','compartilhar milk-shake','dividir o último pedaço de pizza','roubar batata frita do parceiro','provar comida um do outro','dar comida na boca','beijar na testa','beijar na bochecha','dar selinho','dar beijo apaixonado',
+        'mandar beijo à distância','abraçar por trás','dar abraço apertado','fazer carinho no rosto','fazer cafuné','fazer massagem no ombro','fazer massagem nos pés','segurar as mãos','encostar a cabeça no ombro','dormir abraçadinho',
+        'fazer conchinha','disputar cobertor','roubar cobertor','puxar travesseiro','roncar do lado do parceiro','acordar com beijo','dar beijo de boa-noite','acordar o parceiro','dançar agarradinho','dançar música lenta',
+        'dançar forró juntos','dançar funk juntos','ensinar o parceiro a dançar','pisar no pé enquanto dança','girar o parceiro na dança','fazer coração com os dedos','escrever carta de amor','ler carta de amor','escrever bilhete romântico','esconder bilhete de amor',
+        'mandar mensagem de bom dia','mandar mensagem de boa-noite','fazer declaração de amor','declarar amor na chuva','fazer serenata','cantar para o parceiro','tocar violão para o parceiro','dedicar música','criar playlist do casal','assistir filme agarradinho',
+        'escolher filme juntos','brigar pelo controle remoto','chorar vendo filme romântico','dormir durante o filme','ver série sem o parceiro','dar spoiler da série','tirar selfie de casal','fazer pose romântica','tirar foto beijando','fazer vídeo de casal',
+        'gravar trend de casal','fazer dancinha de casal','postar foto juntos','comemorar aniversário de namoro','esquecer aniversário de namoro','escolher presente','embrulhar presente romântico','abrir presente do parceiro','fingir gostar do presente','fazer surpresa de aniversário',
+        'planejar encontro','marcar primeiro encontro','chegar atrasado ao encontro','esperar o parceiro no encontro','ficar nervoso no primeiro encontro','flertar','dar cantada','receber cantada','fazer charme','fingir desinteresse',
+        'dar piscadinha','ficar com vergonha','trocar olhares','fazer cara de bravo','dar gelo no parceiro','ignorar mensagem','esperar resposta no celular','responder com emoji de coração','apagar mensagem antes de enviar','fazer chamada de vídeo',
+        'mandar áudio romântico','desligar na cara','bloquear o parceiro','desbloquear o parceiro','discutir por telefone','fingir que não ouviu','discutir por louça suja','discutir por toalha molhada','discutir por roupa espalhada','discutir por atraso',
+        'discutir por dinheiro','discutir por videogame','discutir por futebol','disputar o lado da cama','disputar espaço no sofá','pedir atenção','pedir carinho','pedir beijo','fazer cara de cachorro abandonado','fazer cócegas no parceiro',
+        'fugir das cócegas','fazer guerra de travesseiros','brincar de esconde-esconde juntos','jogar videogame juntos','perder no videogame para o parceiro','comemorar vitória juntos','jogar jogo de tabuleiro','jogar cartas juntos','fazer mímica em dupla','montar quebra-cabeça juntos',
+        'fazer piquenique romântico','andar de bicicleta juntos','andar de patins juntos','correr de mãos dadas','ir à praia juntos','passar protetor solar no parceiro','construir castelo de areia juntos','pular ondas juntos','nadar juntos','brincar na piscina',
+        'tomar chuva juntos','dividir guarda-chuva','andar debaixo do mesmo guarda-chuva','observar estrelas juntos','ver pôr do sol juntos','ver nascer do sol juntos','viajar de carro juntos','cantar no carro juntos','errar caminho na viagem','montar barraca juntos',
+        'acampar juntos','fazer fogueira juntos','assar marshmallow juntos','fazer compras no mercado juntos','empurrar carrinho juntos','escolher móveis juntos','montar móvel juntos','pintar parede juntos','arrumar casa juntos','faxinar juntos',
+        'dobrar roupas juntos','separar roupas para lavar','preparar mala de viagem juntos','esquecer algo importante na viagem','procurar aliança perdida','escolher roupa para sair','pedir opinião sobre roupa','ajudar a fechar vestido','amarrar gravata do parceiro','arrumar cabelo do parceiro',
+        'passar perfume no parceiro'
       ]
     };
 
@@ -6662,7 +7144,7 @@
       start:$('mimStart'), hint:$('mimHint'),
       countWho:$('mimCountWho'), countNum:$('mimCountNum'),
       turn:$('mimTurn'), guesser:$('mimGuesser'), wordCard:$('mimWordCard'), word:$('mimWord'), plus:$('mimPlus'),
-      time:$('mimTime'), bar:$('mimBar'), ok:$('mimOk'), skip:$('mimSkip'), timeup:$('mimTimeUp'),
+      time:$('mimTime'), bar:$('mimBar'), ok:$('mimOk'), skip:$('mimSkip'), unknown:$('mimUnknown'), timeup:$('mimTimeUp'),
       endTitle:$('mimEndTitle'), endSub:$('mimEndSub'), next:$('mimNext'),
       fA:$('mimFA'), fG:$('mimFG'), fAv:$('mimFAv'), fGv:$('mimFGv'), fAl:$('mimFAl'), fGl:$('mimFGl'),
       winner:$('mimWinner'), wait:$('mimWait'), waitLbl:$('mimWaitLbl'), waitNum:$('mimWaitNum'), waitBar:$('mimWaitBar')
@@ -6818,6 +7300,7 @@
       el.bar.style.transform = 'scaleX(1)';
       el.ok.disabled = false;
       el.skip.disabled = false;
+      el.unknown.disabled = false;
       el.timeup.classList.remove('show');
       el.word.textContent = pickWord();
       el.word.classList.remove('rev', 'slide');
@@ -6846,7 +7329,7 @@
         el.time.classList.toggle('warn', warn);
         if(warn) restart(el.time, 'beat');
       }
-      el.bar.style.transform = 'scaleX(' + (left / st.total) + ')';
+      el.bar.style.transform = 'scaleX(' + Math.min(1, left / st.total) + ')';
       if(left <= 0){ timeUp(); return; }
       raf = requestAnimationFrame(frame);
     }
@@ -6856,6 +7339,7 @@
       cancelAnimationFrame(raf);
       el.ok.disabled = true;
       el.skip.disabled = true;
+      el.unknown.disabled = true;
       el.time.classList.remove('warn', 'beat');
       el.timeup.classList.add('show');
       st.timeouts++;
@@ -6934,10 +7418,22 @@
       updateScore(guesser);
       if(RESET_TIMER_ON_HIT){ st.deadline = performance.now() + st.total; st.lastS = null; }
       el.word.textContent = pickWord();
+      el.word.classList.remove('slide');
       restart(el.word, 'rev');
       restart(el.plus, 'go');
       restart(el.wordCard, 'flash');
       burst(el.wordCard, 8, 90);
+    }
+
+    // NÃO CONHEÇO: troca a palavra por outra, sem ponto, sem passar a vez e soma segundos ao cronômetro.
+    function onUnknown(){
+      if(!st.running) return;
+      st.deadline += UNKNOWN_BONUS_SECS * 1000;   // +5 segundos
+      st.lastS = null;                            // atualiza o relógio na hora
+      restart(el.time, 'beat');
+      el.word.textContent = pickWord();
+      el.word.classList.remove('rev');
+      restart(el.word, 'slide');
     }
 
     function onSkip(){
@@ -6946,6 +7442,7 @@
       cancelAnimationFrame(raf);
       el.ok.disabled = true;
       el.skip.disabled = true;
+      el.unknown.disabled = true;
       el.time.classList.remove('warn', 'beat');
       showEnd('pass');
     }
@@ -6971,12 +7468,881 @@
     el.start.addEventListener('click', startGame);
     el.ok.addEventListener('click', onHit);
     el.skip.addEventListener('click', onSkip);
+    el.unknown.addEventListener('click', onUnknown);
     el.next.addEventListener('click', onNext);
     $('mimAgain').addEventListener('click', playAgain);
     $('mimExit').addEventListener('click', () => { if(window.miniGames) window.miniGames.closeSubScreen('mimica'); });
     $('mimBackBtn').addEventListener('click', () => { if(window.miniGames) window.miniGames.closeSubScreen('mimica'); });
 
     // ao sair da tela, a partida é zerada (sem recarregar a página)
+    new MutationObserver(() => { if(!screenEl.classList.contains('active')) hardReset(); })
+      .observe(screenEl, { attributes:true, attributeFilter:['class'] });
+
+    syncSetup();
+  })();
+
+  /* ================= MINIGAME "QUEM SOU EU?" ================= */
+  (function(){
+    const screenEl = document.querySelector('.screen[data-screen="quemsoueu"]');
+    if(!screenEl) return;
+    const $ = id => document.getElementById(id);
+
+    const CATS = {
+      profissoes:{ n:'Profissões', e:'💼' }, animais:{ n:'Animais', e:'🐾' }, desenhos:{ n:'Personagens de desenhos', e:'🧸' },
+      objetos:{ n:'Objeto', e:'📦' }, comidas:{ n:'Comidas', e:'🍕' }, cantores:{ n:'Cantores e artistas brasileiros', e:'🎤' },
+      natureza:{ n:'Natureza', e:'🌿' }, proibido:{ n:'Proibido rir', e:'😐' }, apps:{ n:'Aplicativos e redes sociais', e:'📱' }
+    };
+    const BANK = {
+      profissoes: [
+        "médico","enfermeiro","dentista","veterinário","farmacêutico","psicólogo","fisioterapeuta","nutricionista",
+        "cirurgião","pediatra","professor","bibliotecário","cientista","astronauta","arqueólogo","engenheiro",
+        "arquiteto","pedreiro","eletricista","encanador","carpinteiro","marceneiro","soldador","pintor de paredes",
+        "jardineiro","agricultor","pescador","bombeiro","policial","detetive","segurança","soldado",
+        "marinheiro","piloto de avião","comissário de bordo","motorista de ônibus","caminhoneiro","taxista","motoboy","entregador",
+        "carteiro","mecânico","frentista","salva-vidas","garçom","cozinheiro","chef de cozinha","padeiro",
+        "confeiteiro","pizzaiolo","churrasqueiro","açougueiro","barista","barman","sorveteiro","vendedor",
+        "caixa de supermercado","feirante","florista","cabeleireiro","barbeiro","manicure","maquiador","tatuador",
+        "massagista","fotógrafo","cinegrafista","ator","cantor","dançarino","músico","DJ",
+        "apresentador de TV","repórter","jornalista","locutor de rádio","influenciador digital","youtuber","comediante","mágico",
+        "palhaço","acrobata","jogador de futebol","goleiro","técnico de futebol","árbitro","tenista","nadador",
+        "boxeador","personal trainer","programador","designer gráfico","advogado","juiz","promotor","contador",
+        "banqueiro","corretor de imóveis","secretária","recepcionista","faxineiro","porteiro","zelador","costureiro",
+        "sapateiro","relojoeiro","joalheiro","chaveiro","padre","pastor","freira","professor de dança",
+        "maestro","escritor","poeta","escultor","pintor de quadros","cartunista","tradutor","dublador",
+        "guia turístico","vigia","lixeiro","gari","cobrador","ambulante","babá","cuidador de idosos",
+        "veterinário de cavalos","domador","adestrador de cães","salva-vidas de praia","oftalmologista","cardiologista","dermatologista","ortopedista",
+        "ginecologista","neurologista","psiquiatra","anestesista","radiologista","oncologista","urologista","otorrinolaringologista",
+        "endocrinologista","geriatra","obstetra","paramédico","socorrista","técnico de enfermagem","parteira","ortodontista",
+        "protético","fonoaudiólogo","terapeuta ocupacional","acupunturista","quiropraxista","biomédico","biólogo","químico",
+        "físico","matemático","geólogo","meteorologista","astrônomo","oceanógrafo","botânico","zoólogo",
+        "paleontólogo","historiador","geógrafo","sociólogo","filósofo","antropólogo","economista","administrador",
+        "analista de sistemas","desenvolvedor de jogos","designer de moda","estilista","modelo","costureira","alfaiate","bordadeira",
+        "tecelão","ceramista","oleiro","ferreiro","serralheiro","vidraceiro","gesseiro","azulejista",
+        "montador de móveis","mestre de obras","operador de guindaste","tratorista","minerador","petroleiro","lenhador","seringueiro",
+        "vaqueiro","peão de rodeio","cavaleiro","jóquei","apicultor","pecuarista","zootecnista","agrônomo",
+        "engenheiro florestal","guarda-florestal","biólogo marinho","mergulhador","capitão de navio","estivador","despachante","controlador de voo",
+        "mecânico de avião","piloto de corrida","piloto de helicóptero","maquinista de trem","metroviário","motorista de aplicativo","mototaxista","lavador de carros",
+        "flanelinha","funileiro","borracheiro","chapeiro","atendente de lanchonete","doceira","salgadeira","marmiteira",
+        "merendeira","copeira","camareira","governanta","mordomo","recepcionista de hotel","agente de viagens","organizador de eventos",
+        "cerimonialista","decorador","paisagista","designer de interiores","topógrafo","engenheiro civil","engenheiro elétrico","engenheiro mecânico",
+        "engenheiro químico","engenheiro de software","técnico em informática","técnico de som","operador de câmera","editor de vídeo","roteirista","diretor de cinema",
+        "produtor musical","compositor","cantor de ópera","violinista","pianista","baterista","guitarrista","saxofonista",
+        "trompetista","sanfoneiro","sambista","passista","mestre-sala","porta-bandeira","coreógrafo","bailarino de balé",
+        "capoeirista","lutador de MMA","judoca","karateca","jogador de vôlei","jogador de basquete","surfista","skatista",
+        "ciclista","corredor","maratonista","ginasta","atleta olímpico","massoterapeuta","instrutor de yoga","instrutor de autoescola",
+        "professor de inglês","professor de matemática","professor de educação física","diretor de escola","pedagogo","recreador","animador de festa","contador de histórias",
+        "dublê","figurante","equilibrista","malabarista","ilusionista","ventríloquo","vidente","astrólogo",
+        "cartomante","benzedeira","detetive particular","perito criminal","delegado","guarda municipal","policial rodoviário","agente penitenciário",
+        "oficial de justiça","defensor público","tabelião","síndico","leiloeiro","auditor","analista financeiro","gerente de banco",
+        "atendente de telemarketing","pesquisador","digitador","office boy","estagiário","motorista particular","sommelier","cervejeiro",
+        "vinicultor","queijeiro","vendedor de picolé","vendedor de milho","camelô","artesão","luthier","restaurador",
+        "taxidermista","coveiro","jornaleiro","fiscal de trânsito","piloto de drone","modelo de passarela","cabeleireiro de noivas","esteticista",
+        "depilador","podólogo","designer de sobrancelhas","vitrinista","merchandiser","repositor de supermercado","empacotador","operador de empilhadeira",
+        "almoxarife","estoquista","conferente","expedidor","motorista de van escolar","motorista de ambulância","bombeiro hidráulico","técnico de ar-condicionado",
+        "técnico de geladeira","instalador de antena","instalador de internet","técnico de celular","cabeleireiro canino","tosador","passeador de cães","veterinária de gatos",
+        "cuidador de zoológico","treinador de golfinhos","treinador de cavalos","ferrador","tratador de animais","piscicultor","criador de abelhas","colhedor de café",
+        "cortador de cana","boia-fria","catador de recicláveis","reciclador","oficial de cartório","escrivão","promotor de eventos","bilheteiro",
+        "lanterninha","operador de cinema","projecionista","apresentador de jornal","âncora de telejornal","repórter de campo","comentarista esportivo","narrador de futebol",
+        "radialista","podcaster","streamer","gamer profissional","narrador de audiolivro","editor de livros","revisor de textos","ilustrador",
+        "quadrinista","animador 2D","storyboarder","diretor de arte","fotógrafo de casamento","fotógrafo de moda","drone filmmaker","diplomata",
+        "embaixador","vereador","prefeito","deputado","senador","governador","presidente","ministro",
+        "general","sargento","piloto de caça","paraquedista","mergulhador de resgate","bombeiro florestal","brigadista","guarda-costas",
+        "vigilante","porteiro de balada","segurança de show","bartender","garçonete","maître","confeiteira","doceira de festas",
+        "padeiro artesanal","açougueiro de bairro","peixeiro","verdureiro","quitandeiro","empresário","empreendedor","investidor",
+        "corretor da bolsa","vendedor ambulante","vendedor de loja","promotor de vendas","representante comercial","consultor","coach","mentor",
+        "palestrante","instrutor de dança","professor de música","professor de violão","professor de natação","professor universitário","reitor","pesquisador de laboratório",
+        "técnico de laboratório","perfusionista","instrumentador cirúrgico","sanitarista","agente de saúde","agente de endemias","inspetor de alunos","monitor de ônibus escolar",
+        "babá de bebê","cuidadora infantil","doula","consultora de amamentação","cirurgião plástico","cirurgião-dentista","patologista","legista",
+        "enfermeiro de UTI","médico de família","médico do esporte","nutrólogo","fisiatra"
+      ],
+      animais: [
+        "cachorro","gato","leão","tigre","elefante","girafa","macaco","gorila",
+        "chimpanzé","zebra","cavalo","burro","vaca","touro","porco","ovelha",
+        "cabra","galinha","galo","pato","ganso","peru","pavão","pombo",
+        "papagaio","arara","periquito","canário","coruja","águia","falcão","urubu",
+        "avestruz","pinguim","flamingo","tucano","beija-flor","morcego","rato","coelho",
+        "esquilo","hamster","capivara","castor","lontra","preguiça","tamanduá","tatu",
+        "canguru","coala","panda","urso","urso-polar","lobo","raposa","hiena",
+        "onça","leopardo","guepardo","pantera","javali","hipopótamo","rinoceronte","camelo",
+        "lhama","alpaca","veado","alce","jacaré","crocodilo","tartaruga","cobra",
+        "sucuri","lagarto","iguana","camaleão","sapo","salamandra","peixe","tubarão",
+        "golfinho","baleia","orca","polvo","lula","água-viva","caranguejo","lagosta",
+        "camarão","estrela-do-mar","cavalo-marinho","foca","morsa","arraia","enguia","piranha",
+        "peixe-palhaço","formiga","abelha","vespa","borboleta","joaninha","mosquito","libélula",
+        "gafanhoto","grilo","cigarra","besouro","escorpião","aranha","caracol","minhoca",
+        "vaga-lume","louva-a-deus","pernilongo","barata","mosca","tucunaré","boto-cor-de-rosa","lobo-guará",
+        "mico-leão-dourado","ararinha-azul","quero-quero","sabiá","bem-te-vi","João-de-barro","ema","jaguatirica",
+        "tamanduá-bandeira","bicho-preguiça","dinossauro","tiranossauro rex","mamute","unicórnio","poodle","bulldog",
+        "pug","golden retriever","labrador","pastor alemão","husky siberiano","chihuahua","dálmata","beagle",
+        "rottweiler","dachshund","shih tzu","border collie","são bernardo","vira-lata caramelo","pit bull","yorkshire",
+        "lulu da pomerânia","maltês","akita","doberman","boxer","cocker spaniel","schnauzer","fila brasileiro",
+        "corgi","basset hound","pinscher","lhasa apso","samoieda","chow chow","gato siamês","gato persa",
+        "gato angorá","maine coon","bengal","sphynx","lince","puma","suçuarana","ocelote",
+        "gato-do-mato","jaguar","serval","caracal","tigre-de-bengala","tigre-branco","leão-marinho","elefante-marinho",
+        "ornitorrinco","equidna","diabo-da-tasmânia","wombat","quokka","vombate","gambá","cutia",
+        "paca","quati","mão-pelada","furão","texugo","doninha","marta","visom",
+        "ouriço","porco-espinho","ouriço-do-mar","tamanduá-mirim","bicho-pau","gnu","antílope","gazela",
+        "impala","bisão","búfalo","iaque","zebu","boi","bezerro","cordeiro",
+        "leitão","pintinho","potro","égua","jumento","mula","dromedário","tapir",
+        "anta","queixada","caititu","lobo-marinho","cachorro-do-mato","cachorro-vinagre","raposa-do-ártico","fennec",
+        "suricato","mangusto","lêmure","orangotango","bonobo","babuíno","mandril","sagui",
+        "bugio","macaco-prego","macaco-aranha","mico-estrela","gibão","tarsier","panda-vermelho","binturong",
+        "urso-pardo","urso-negro","urso-de-óculos","urso-malaio","morcego-vampiro","raposa-voadora","cisne","garça",
+        "socó","cegonha","tuiuiú","colhereiro","íbis","guará","biguá","gaivota",
+        "albatroz","pelicano","atobá","fragata","andorinha","pardal","rolinha","sanhaço",
+        "tiê-sangue","curió","trinca-ferro","azulão","cardeal","bico-de-lacre","calopsita","agapornis",
+        "cacatua","maritaca","jandaia","ararajuba","harpia","gavião","carcará","condor",
+        "corvo","gralha","pica-pau","martim-pescador","andorinhão","bacurau","urutau","seriema",
+        "jaçanã","saracura","jacu","mutum","codorna","faisão","perdiz","tetraz",
+        "emu","casuar","kiwi","dodô","pinguim-imperador","pinguim-de-magalhães","piolho","pulga",
+        "carrapato","cupim","térmita","lacraia","centopeia","piolho-de-cobra","mariposa","lagarta",
+        "bicho-da-seda","percevejo","cochonilha","pulgão","vespa-amarela","marimbondo","abelha-rainha","zangão",
+        "mamangaba","jataí","uruçu","tarântula","viúva-negra","aranha-armadeira","caranguejeira","escorpião-amarelo",
+        "carrapicho","cobra-coral","jiboia","cascavel","jararaca","naja","píton","anaconda",
+        "cobra-cipó","cobra-d'água","cágado","jabuti","tracajá","tartaruga-marinha","tartaruga-gigante","dragão-de-komodo",
+        "gecko","osga","lagartixa","teiú","jacaré-do-pantanal","jacaré-açu","gavial","axolote",
+        "perereca","rã","sapo-cururu","pirarucu","tambaqui","dourado","pacu","tilápia",
+        "salmão","atum","sardinha","bacalhau","linguado","robalo","tainha","cavala",
+        "badejo","peixe-espada","peixe-voador","peixe-balão","peixe-boi","peixe-lua","peixe-serra","peixe-pedra",
+        "baiacu","moreia","raia-manta","tubarão-branco","tubarão-martelo","tubarão-baleia","baleia-azul","baleia-jubarte",
+        "cachalote","narval","beluga","golfinho-rotador","boto-tucuxi","manatim","lula-gigante","polvo-gigante",
+        "náutilo","ostra","mexilhão","marisco","vieira","lesma","lesma-do-mar","siri",
+        "ermitão","craca","pepino-do-mar","coral","anêmona","esponja-do-mar","krill","tardígrado",
+        "grifo","dragão","fênix","centauro","sereia","minotauro","lobisomem","saci",
+        "curupira","boitatá","mula sem cabeça","iara","boto encantado","cuca","velociraptor","triceratops",
+        "estegossauro","braquiossauro","pterodáctilo","anquilossauro","espinossauro","diplodoco","mastodonte","tigre-dentes-de-sabre",
+        "preguiça-gigante"
+      ],
+      desenhos: [
+        "Mickey Mouse","Minnie","Pato Donald","Pateta","Pluto","Tio Patinhas","Zé Carioca","Pernalonga",
+        "Patolino","Piu-Piu","Frajola","Tom","Jerry","Scooby-Doo","Salsicha","Fred Flintstone",
+        "Barney Rubble","Popeye","Bob Esponja","Patrick Estrela","Lula Molusco","Seu Sirigueijo","Sandy Bochechas","Plankton",
+        "Garfield","Snoopy","Charlie Brown","Peppa Pig","Dora Aventureira","Galinha Pintadinha","Pocoyo","Masha",
+        "Mônica","Cebolinha","Cascão","Magali","Chico Bento","Bidu","Shrek","Fiona",
+        "Burro do Shrek","Gato de Botas","Po do Kung Fu Panda","Gru","Minion","Simba","Mufasa","Timão",
+        "Pumba","Nala","Scar","Aladdin","Jasmine","Gênio da Lâmpada","Elsa","Anna",
+        "Olaf","Moana","Maui","Rapunzel","Cinderela","Branca de Neve","Bela","Fera",
+        "Ariel","Úrsula","Aurora","Malévola","Mulan","Pocahontas","Tarzan","Hércules",
+        "Stitch","Lilo","Woody","Buzz Lightyear","Jessie","Rex","Senhor Cabeça de Batata","Nemo",
+        "Dory","Marlin","Sulley","Mike Wazowski","Wall-E","Carl de Up","Russell","Dug",
+        "Mérida","Remy de Ratatouille","Relâmpago McQueen","Mate","Miguel de Viva - A Vida é uma Festa","Alegria","Tristeza","Raiva",
+        "Nojinho","Medo","Mirabel","Hello Kitty","Pantera Cor-de-Rosa","Papa-Léguas","Coiote","Hortelino",
+        "Eufrazino","Taz","Pepé Le Pew","Lola Bunny","Dexter","Dee Dee","Johnny Bravo","Ben 10",
+        "Gumball","Darwin","Finn","Jake","Princesa Jujuba","Rei Gelado","Steven Universo","Timmy Turner",
+        "Cosmo","Wanda","Jimmy Neutron","Phineas","Ferb","Perry o Ornitorrinco","Doofenshmirtz","Kim Possible",
+        "Homer Simpson","Bart Simpson","Lisa Simpson","Marge Simpson","Stewie","Peter Griffin","Rick","Morty",
+        "Bluey","Bingo","Ladybug","Cat Noir","Chase da Patrulha Canina","Skye","Marshall","Thomas",
+        "Bob Esponja Calça Quadrada","Os Backyardigans","Pateta Max","Pica-Pau","Zangado","Mestre","Soneca","Dunga",
+        "Atchim","Feliz","Dumbo","Bambi","Tambor","Baloo","Mogli","Bagheera",
+        "Kaa","Dálmatas","Cruella","Lady","Vagabundo","Aristogatas","Marie","Thumper",
+        "Pinóquio","Grilo Falante","Peter Pan","Sininho","Capitão Gancho","Alice","Chapeleiro Maluco","Gato de Cheshire",
+        "Rainha de Copas","Emília","Narizinho","Pedrinho","Visconde de Sabugosa","Tia Nastácia","Dona Benta","Cuca",
+        "Rabicó","Marquês de Rabicó","Saci Pererê","Xaveco","Franjinha","Piteco","Titi","Horácio",
+        "Capitão Feio","Do Contra","Penadinho","Jotalhão","Anjinho","Milena","Luca","Bidu da Turma",
+        "Zé Lelé","Rolo","Cascuda","Nimbus","Tina","Papa-Capim","Zeca","Louco",
+        "Lobo Mau","Chapeuzinho Vermelho","Três Porquinhos","João e Maria","Gato Félix","Margarida","Huguinho","Zezinho",
+        "Luisinho","Clarabela","Margarida Pato","Gastão","Professor Pardal","Irmãos Metralha","Maga Patalójika","Olívia Palito",
+        "Brutus","Gato Silvestre","Sam Bigodeiro","Gaguinho","Marvin Marciano","Speedy Gonzales","Corvo Fofinho","Papai Smurf",
+        "Smurfette","Gargamel","Smurf","Rarity","Pinkie Pie","Rainbow Dash","Barbie","Ken",
+        "Polly Pocket","Moranguinho","Betty Boop","Mônica Jovem","Sakura Card Captor","Sailor Moon","Tuxedo Mask","Naruto",
+        "Sasuke","Sakura Haruno","Kakashi","Hinata","Itachi","Goku","Vegeta","Gohan",
+        "Piccolo","Kuririn","Freeza","Cell","Majin Boo","Bulma","Mestre Kame","Luffy",
+        "Zoro","Nami","Sanji","Usopp","Chopper","Ichigo","Edward Elric","Light Yagami",
+        "L do Death Note","Eren Yeager","Mikasa","Levi","Tanjiro","Nezuko","Zenitsu","Inosuke",
+        "Deku","All Might","Bakugo","Todoroki","Saitama","Genos","Pikachu","Ash Ketchum",
+        "Misty","Brock","Charmander","Bulbasaur","Squirtle","Jigglypuff","Meowth","Psyduck",
+        "Snorlax","Eevee","Mewtwo","Charizard","Mario","Luigi","Princesa Peach","Bowser",
+        "Yoshi","Donkey Kong","Sonic","Tails","Knuckles","Link","Zelda","Kirby",
+        "Mega Man","Pac-Man","Crash Bandicoot","Spyro","Superman","Batman","Robin","Mulher-Maravilha",
+        "Flash","Aquaman","Coringa","Mulher-Gato","Charada","Arlequina","Homem-Aranha","Homem de Ferro",
+        "Capitão América","Thor","Hulk","Viúva Negra","Pantera Negra","Doutor Estranho","Groot","Rocket Raccoon",
+        "Thanos","Deadpool","Wolverine","Magneto","Professor Xavier","Ciclope","Tempestade","Lanterna Verde",
+        "Ciborgue","Mutano","Estelar","Ravena","Seu Madruga","Chiquinha","Quico","Kiko",
+        "Professor Girafales","Dona Florinda","Seu Barriga","Botas","Diego","George Pig","Suzy Ovelha","Rebecca Coelho",
+        "Danny Cachorro","Mamãe Pig","Vovó Pig","Pequeno Príncipe","Jafar","Iago","Tapete Mágico","Naveen",
+        "Tiana","Flynn Rider","Pascal","Maximus","Gothel","Kristoff","Sven","Hans",
+        "Marshmallow","Oswaldo","Pua","Heihei","Te Fiti","Hiccup","Banguela","Astrid",
+        "Stoick","Sid","Manny","Scrat","Vector","Agnes","Margo","Edith",
+        "Dr. Nefario","Kevin Minion","Bob Minion","Po Panda","Mestre Shifu","Tigresa","Tai Lung","Marty",
+        "Melman","Gloria","Rei Julien","Maurice","Skipper","Kowalski","Zazu","Rafiki",
+        "Kovu","Kiara","Sarabi","Shenzi","Banzai","Sarafina","Bolt","Mittens",
+        "Rhino","Pato Pocoyo","Mandark","Florzinha","Docinho","Lindinha","Macaco Louco","Samurai Jack",
+        "Tartarugas Ninja","Leonardo","Donatello","Michelangelo","Raphael","Splinter","Shredder","April O'Neil",
+        "He-Man","Skeletor","She-Ra","Hank","Presto","Mestre dos Magos","Seiya","Shiryu",
+        "Hyoga","Shun","Ikki","Pingu","Wallace","Gromit","Gasparzinho","Pequeno Polegar",
+        "George Jetson","Judy Jetson","Elroy","Wilma Flintstone","Betty Rubble","Pedrita","Bamm-Bamm","Dino",
+        "Catatau","Dick Vigarista","Penélope Charmosa","Muttley","Bugs Bunny","Daffy Duck","Porky","Doug Funnie",
+        "Angelica","Chuckie","Pucca","Garu","Tuffy","Spike","Butch","Gaturro",
+        "Mafalda","Condorito","Asterix","Obelix","Idefix","Tintim","Milu","Capitão Haddock",
+        "Lucky Luke","Quasimodo","Esmeralda","Frollo","Phoebus","Laverne","Mushu","Cri-Kee",
+        "Shan Yu","Li Shang","Kuzco","Pacha","Yzma","Kronk","Kida","Basil",
+        "Oliver","Dodger","Fagin","Rei Louie","Madame Medusa","Hades","Megara","Zeus",
+        "Alvin","Simon","Theodore","Carmen Sandiego","Linus","Woodstock","Sally","Schroeder",
+        "Larry Lagosta","Sra. Puff","Mermaid Man","Barnacle Boy","Chilindrina","Shenlong","Goten","Trunks",
+        "Beerus","Whis","Jiren","Broly","Yamcha","Tenshinhan","Krillin","Oolong",
+        "Puar","Dr. Slump","Arale","Doraemon","Nobita","Shizuka","Suneo","Gian",
+        "Shin-chan","Maruko","Chibi Maruko","Hamtaro","Gabumon","Patamon","Gatomon","Seto Kaiba",
+        "Lucy Heartfilia","Erza","Yuno","Giyu","Shinobu","Muzan","Gojo","Sukuna",
+        "Megumi","Nobara","Pochita","Makima","Loid","Yor","Totoro","Chihiro",
+        "Haku","Sem-Rosto","Kiki","Jiji","Ponyo","Howl","Sophie","Calcifer",
+        "Nausicaä","Ashitaka","Porco Rosso","Satsuki","Gatobus","Ursinho Pooh","Tigrão","Leitão",
+        "Bisonho","Christopher Robin","Homem-Formiga","Soldado Invernal","Feiticeira Escarlate","Gamora","Nebulosa","Drax",
+        "Star-Lord","Loki","Hela","Valquíria","Shuri","Miles Morales","Gwen Stacy","Venom",
+        "Duende Verde","Dr. Octopus","Abutre","Electro","Homem-Areia","Lagarto","Kingpin","Gata Negra",
+        "Capitã Marvel","Miss Marvel","Mulher-Hulk","Demolidor","Elektra","Justiceiro","Motoqueiro Fantasma","Blade",
+        "Cavaleiro da Lua","Punho de Ferro","Luke Cage","Jessica Jones","Vilgax","Quatro Braços","XLR8","Papai Pig",
+        "Chaves","Bob, o Construtor","Barney","Twilight Sparkle"
+      ],
+      objetos: [
+        "escova de dentes","chinelo","óculos","relógio","chave","carteira","mochila","guarda-chuva",
+        "celular","notebook","fone de ouvido","carregador","controle remoto","televisão","geladeira","fogão",
+        "micro-ondas","liquidificador","batedeira","ventilador","ar-condicionado","chuveiro","toalha","sabonete",
+        "shampoo","espelho","pente","secador de cabelo","sofá","cama","travesseiro","cobertor",
+        "cadeira","mesa","armário","estante","tapete","cortina","lâmpada","vela",
+        "vassoura","rodo","balde","esponja","panela","frigideira","faca","garfo",
+        "colher","prato","copo","caneca","garrafa","caderno","lápis","caneta",
+        "borracha","régua","tesoura","cola","apontador","martelo","chave de fenda","alicate",
+        "serrote","furadeira","bola","bicicleta","skate","patins","raquete","boneca",
+        "carrinho de brinquedo","pipa","bola de gude","ioiô","quebra-cabeça","violão","guitarra","piano",
+        "bateria","microfone","câmera","binóculos","telescópio","lupa","bússola","mapa",
+        "globo","relógio de parede","despertador","calendário","quadro","vaso","abajur","ventilador de teto",
+        "cadeado","corrente","corda","escada","lanterna","pilha","tomada","extensão",
+        "cabide","ferro de passar","máquina de lavar","tábua de passar","varal","grampeador","clipe","post-it",
+        "mouse","teclado","monitor","impressora","pen drive","videogame","controle de videogame","óculos de sol",
+        "boné","gravata","cinto","bolsa","anel","colar","brinco","pulseira",
+        "perfume","batom","esmalte","escova de cabelo","guardanapo","saca-rolhas","abridor de latas","peneira",
+        "ralador","rolo de macarrão","espremedor","chaleira","cafeteira","termo","cuia de chimarrão","lixeira",
+        "pá de lixo","abajur de mesa","abridor de garrafa","aço de afiar","adaptador de tomada","aerógrafo","afiador de faca","agenda",
+        "agulha","alfinete","alto-falante","almofada","alicate de unha","amassador de batata","anzol","aparelho de som",
+        "aparelho de barbear","aquecedor","arco e flecha","armário de cozinha","aspirador de pó","assadeira","atlas","autorama",
+        "avental","baby monitor","babador","balança","balança de cozinha","balão de festa","bambolê","bandeja",
+        "banquinho","barbante","barraca de camping","bastão de cola","batedor de ovos","baú","bebedouro","bengala",
+        "berço","bexiga","bloco de notas","boia","boina","bolsa térmica","borrifador","brinquedo de pelúcia",
+        "broche","bule","buzina","cabo de vassoura","cabo USB","cachecol","caixa de som","caixa de ferramentas",
+        "caixa de lápis de cor","caixa de correio","caixa d'água","calculadora","calçadeira","cama elástica","câmera de segurança","campainha",
+        "canivete","canudo","capacete","capa de chuva","capa de celular","carimbo","carrinho de bebê","carrinho de compras",
+        "carrinho de mão","carteira de identidade","carteira de motorista","cartão de crédito","cartão postal","casaco","cavalete de pintura","cesto de roupa",
+        "cesta de piquenique","chapéu","chapéu de palha","chave inglesa","chaveiro","chicote de montaria","chupeta","churrasqueira",
+        "cinzeiro","clipe de papel","cobertor de orelha","cofrinho","colar de pérolas","colchão","colher de pau","colete salva-vidas",
+        "compasso","concha de sopa","copo de requeijão","cortador de grama","cortador de unha","cortador de pizza","corda de pular","cotonete",
+        "cuia","cumbuca","dardo","desentupidor","detector de fumaça","diário","dicionário","disco de vinil",
+        "disquete","dominó","edredom","elástico de cabelo","enxada","enxugador de louça","envelope","escorredor de macarrão",
+        "escorredor de louça","escova de privada","escova de roupa","escrivaninha","escudo","espada","espanador","espátula",
+        "espelho de bolso","esquadro","estetoscópio","estilingue","estojo","estufa","extintor de incêndio","faixa de cabelo",
+        "fantasia","fatiador","ferradura","fita adesiva","fita métrica","flauta","fogueira","foguete de brinquedo",
+        "fone com fio","forma de bolo","forno elétrico","fralda","freezer","funil","furador de papel","fusível",
+        "gaita","gaiola","galocha","galão de água","garfo de churrasco","gaveta","giz","globo terrestre",
+        "goleira","gorro","grampo de cabelo","guarda-roupa","guarda-sol","guidão","guitarra elétrica","halteres",
+        "hidrante","ímã de geladeira","incenso","interfone","interruptor","isqueiro","jarra","jarro de água",
+        "jogo de cartas","jogo de tabuleiro","joystick","kit de primeiros socorros","lampião","lança","lareira","lata de tinta",
+        "latão de lixo","lavadora de pressão","lençol","leque","limpador de para-brisa","lixa","lona","louça",
+        "luminária","luva","luva de boxe","luva de cozinha","maca","maçaneta","machado","maleta",
+        "mala de viagem","mamadeira","mangueira","manta","marcador de texto","máscara","maracá","massinha de modelar",
+        "megafone","mesa de sinuca","metrônomo","microscópio","mochila escolar","moeda","moldura","moletom",
+        "monóculo","mosquiteiro","motosserra","muleta","navalha","nécessaire","óculos de realidade virtual","orelhão",
+        "ovo de páscoa","pá","paliteiro","palito de dente","panela de pressão","pano de prato","pano de chão","papel higiênico",
+        "papel de parede","paraquedas","parafuso","patinete","pau de selfie","pegador de macarrão","pelúcia","peneira de farinha",
+        "pente fino","pião","picadora","pincel","pingente","pinça","piscina inflável","pistola de cola",
+        "placa de trânsito","poltrona","pônei de brinquedo","porta-chaves","porta-retrato","porta-copos","prancha de surfe","prateleira",
+        "prendedor de roupa","pulseira de relógio","quadro negro","quadro branco","raspadinha","rádio","rádio de pilha","rastelo",
+        "rede de dormir","rede de pesca","refletor","régua de cálculo","relógio de pulso","remo","repelente","revista",
+        "revólver de água","roda gigante","roteador","roupão","sacola","sacola de pano","saco de dormir","saco de pancadas",
+        "saco de lixo","salva-vidas","sandália","sanfona","sapato","secador de roupa","selim","semáforo",
+        "serrote de mão","sino","skate elétrico","smartphone","smartwatch","suporte de celular","tablet","tamborim",
+        "tambor","tapete de yoga","tábua de corte","tábua de passar roupa","talher","tampa de panela","tatame","telefone fixo",
+        "telefone sem fio","tenda","tênis","termômetro","tesoura de poda","tinta guache","tobogã","tomada elétrica",
+        "torneira","torradeira","tranca","trampolim","travesseiro de pescoço","trem de brinquedo","tricô","trena",
+        "tripé","trombeta","trombone","trompete","trono","tubo de ensaio","ukulele","umidificador",
+        "vaso sanitário","vara de pescar","varal de teto","vassoura de bruxa","velcro","ventosa","verniz","vestido",
+        "vídeo cassete","viseira","walkie-talkie","xícara","zíper","zabumba","bola de basquete","bola de vôlei",
+        "bola de futebol","bola de tênis","bola de boliche","taco de sinuca","taco de beisebol","taco de golfe","rede de vôlei","trave de gol",
+        "apito","cronômetro","troféu","medalha de ouro","chuteira","caneleira","luvas de goleiro","capacete de ciclista",
+        "joelheira","prancha de skate","cadeira de rodas","andador","aparelho de pressão","seringa","esparadrapo","band-aid",
+        "gaze","termômetro digital","comprimido","xarope","muletas","óculos de grau","lente de contato","aparelho auditivo",
+        "dentadura","escova elétrica","fio dental","enxaguante bucal","creme dental","desodorante","protetor solar","hidratante",
+        "sabonete líquido","toalha de rosto","toalha de praia","chapéu de praia","cadeira de praia","guarda-sol de praia","prancha de bodyboard","bola de praia",
+        "boia de braço","pé de pato","snorkel","máscara de mergulho","bote inflável","barco a remo","âncora","bússola de bolso",
+        "farol","lanterna de cabeça","fogareiro","panela de camping","tenda de camping","colchão inflável","lampião a gás","machadinha",
+        "canivete suíço","corda de escalada","mosquetão","capacete de obra","botina","colete refletivo","cone de trânsito","fita zebrada",
+        "trena a laser","nível","esquadro de pedreiro","colher de pedreiro","massa corrida","rolo de pintura","trincha","escada de pedreiro",
+        "carrinho de pedreiro","betoneira","andaime","talhadeira","marreta","picareta","pé de cabra","cavadeira",
+        "regador","vaso de planta","tesoura de jardim","luva de jardinagem","pulverizador","composteira","rastelo de jardim","bomba d'água",
+        "piscina","boia de piscina","escorregador","balanço","gangorra","casinha de brinquedo","cavalinho de balanço","bicicleta de rodinhas",
+        "triciclo","patinete elétrico","carrinho de controle remoto","drone","avião de papel","barquinho de papel","origami","pião de madeira",
+        "peteca","bambolê de plástico","elástico de pular","amarelinha","jogo da velha","damas","xadrez","baralho",
+        "ludo","banco imobiliário","detetive jogo","uno","jenga","quebra-cabeça de mil peças","cubo mágico","fidget spinner",
+        "slime","massinha","tinta de dedo","giz de cera","lápis de cor","canetinha","apagador","mochila de rodinhas",
+        "lancheira","garrafinha térmica","marmita","tupperware","pote hermético","papel alumínio","filme plástico","saco zip",
+        "esponja de aço","detergente","sabão em pó","amaciante","água sanitária","desinfetante","álcool em gel","pano multiuso",
+        "luva de borracha","pá e vassoura","mop","aspirador robô","purificador de ar","umidificador de ar","cafeteira italiana","coador de pano",
+        "moedor de café","espremedor de laranja","fritadeira elétrica","sanduicheira","grill","panela elétrica","arrozeira","forma de pudim",
+        "forma de empada","rolo de massa","cortador de biscoito","saco de confeitar","batedor de claras","termômetro de cozinha","balança digital","tigela",
+        "travessa","molheira","manteigueira","queijeira","bandeja de gelo","coqueteleira","taça","cálice",
+        "caneca de chopp","jarra de suco","porta-guardanapo","saleiro","pimenteiro","açucareiro","galheteiro","farinheira",
+        "fruteira","cestinha de pão","cloche","samovar","armadura","coroa","cetro","varinha mágica",
+        "bola de cristal","caldeirão","vassoura voadora","tapete voador","lâmpada mágica","baú de tesouro","mapa do tesouro","pergaminho",
+        "pena de escrever","tinteiro antigo","lacre de cera","lupa de detetive","algemas","distintivo","lanterna de policial","colete à prova de balas",
+        "cone de sinalização","sirene de polícia","capacete de astronauta","foguete","satélite","telescópio espacial","sonda espacial","traje espacial",
+        "rover","módulo lunar"
+      ],
+      comidas: [
+        "pizza","hambúrguer","cachorro-quente","pastel","coxinha","brigadeiro","beijinho","pão de queijo",
+        "açaí","tapioca","cuscuz","feijoada","feijão","arroz","macarrão","lasanha",
+        "estrogonofe","churrasco","picanha","farofa","vinagrete","salada","sopa","caldo verde",
+        "moqueca","acarajé","vatapá","baião de dois","tutu de feijão","pamonha","canjica","curau",
+        "paçoca","pé de moleque","quindim","romeu e julieta","pudim","mousse de maracujá","sorvete","picolé",
+        "milkshake","bolo de cenoura","bolo de chocolate","bolo de fubá","brownie","cookie","donut","waffle",
+        "panqueca","crepe","torta de limão","torta de frango","empada","esfiha","quibe","sushi",
+        "sashimi","temaki","yakisoba","lámen","nhoque","ravióli","risoto","omelete",
+        "ovo frito","bacon","linguiça","salsicha","presunto","queijo","requeijão","manteiga",
+        "pão francês","pão de forma","torrada","bolacha","biscoito recheado","chocolate","bombom","chiclete",
+        "pirulito","algodão-doce","pipoca","batata frita","nuggets","maionese","ketchup","mostarda",
+        "banana","maçã","uva","laranja","melancia","abacaxi","morango","manga",
+        "mamão","goiaba","caju","jabuticaba","maracujá","limão","coco","abacate",
+        "cenoura","batata","tomate","cebola","alho","brócolis","milho","mandioca",
+        "abóbora","beterraba","couve","alface","café","suco de laranja","guaraná","refrigerante",
+        "leite","chocolate quente","caipirinha","vitamina","água de coco","chá","cerveja","vinho",
+        "pão com ovo","misto quente","x-tudo","strogonoff de frango","galinhada","escondidinho","bobó de camarão","pirão",
+        "carne de sol","baião","rapadura","cocada","bala de coco","maria-mole","bolo de rolo","sonho",
+        "churros","tacos","burrito","nachos","falafel","kebab","croissant","panetone",
+        "rabanada","pão de açúcar doce","pão de mel","pão doce","pão sírio","pão de batata","pão de alho","pão integral",
+        "pão de hambúrguer","pão ciabatta","baguete","broa de milho","broa de fubá","biscoito de polvilho","biscoito de maizena","rosquinha",
+        "rosca doce","sequilho","amanteigado","bolacha de água e sal","cream cracker","wafer","bolo de laranja","bolo de milho",
+        "bolo de banana","bolo de coco","bolo de aipim","bolo de maçã","bolo de limão","bolo formigueiro","bolo de pote","bolo gelado",
+        "bolo de aniversário","bolo prestígio","bolo vulcão","bolo mármore","cupcake","muffin","pavê","torta holandesa",
+        "torta de morango","torta de maçã","torta de banana","torta alemã","cheesecake","tiramisù","petit gâteau","profiterole",
+        "eclair","macaron","churros recheado","trufa","brigadeiro de colher","brigadeiro gourmet","casadinho","cajuzinho",
+        "olho de sogra","bicho de pé","surpresa de uva","palha italiana","bem-casado","doce de leite","doce de abóbora","doce de banana",
+        "goiabada","bananada","marmelada","compota","geleia","mel","chantilly","leite condensado",
+        "creme de leite","nata","ambrosia","manjar","manjar branco","arroz-doce","pudim de leite","pudim de pão",
+        "flã","gelatina","creme de papaya","mousse de chocolate","mousse de limão","sorvete de creme","sorvete de morango","sorvete de chocolate",
+        "sorvete de flocos","casquinha","sundae","açaí na tigela","picolé de limão","geladinho","chup-chup","sacolé",
+        "raspadinha de gelo","paleta mexicana","churrasquinho","espetinho","espetinho de queijo coalho","queijo coalho","queijo minas","queijo mussarela",
+        "queijo parmesão","queijo prato","queijo provolone","queijo brie","queijo gorgonzola","queijo cottage","cream cheese","ricota",
+        "iogurte","coalhada","kefir","leite fermentado","danoninho","achocolatado","nescau","toddy",
+        "ovomaltine","vitamina de banana","smoothie","suco de uva","suco de maracujá","suco de abacaxi","suco de manga","suco de limão",
+        "limonada","limonada suíça","laranjada","água com gás","energético","isotônico","mate","chimarrão",
+        "tereré","café com leite","cappuccino","expresso","café coado","chá gelado","chá de camomila","chá de boldo",
+        "chá verde","chá de hortelã","leite com chocolate","ponche","quentão","vinho quente","batida de coco","batida de maracujá",
+        "cuba libre","mojito","margarita","piña colada","gin tônica","aperol","chope","cachaça",
+        "vodca","whisky","tequila","champanhe","espumante","cerveja artesanal","arroz branco","arroz integral",
+        "arroz de forno","arroz com feijão","arroz carreteiro","arroz com brócolis","feijão tropeiro","feijão-verde","feijão preto","feijão carioca",
+        "feijão-de-corda","virado à paulista","prato feito","marmitex","bife à parmegiana","filé à parmegiana","bife acebolado","bife a cavalo",
+        "contrafilé","alcatra","fraldinha","maminha","costela","costelinha","cupim","linguiça toscana",
+        "linguiça calabresa","salsichão","morcela","chouriço","bacalhoada","feijoada completa","dobradinha","rabada",
+        "buchada","sarapatel","mocotó","galinha caipira","galinha ao molho pardo","frango assado","frango frito","frango à passarinho",
+        "coxa de frango","asinha de frango","peito de frango","strogonoff","panqueca de carne","almôndega","hambúrguer caseiro","bife de fígado",
+        "carne moída","carne assada","carne de panela","carne seca","charque","jabá","paçoca de carne","picadinho",
+        "cozido","sopa de legumes","sopa de feijão","sopa de ervilha","sopa de cebola","canja","caldo de cana","caldo de mocotó",
+        "caldo de piranha","peixe frito","peixe assado","filé de peixe","tilápia frita","pescada","salmão grelhado","bacalhau com natas",
+        "camarão na moranga","camarão ao alho","casquinha de siri","ostra gratinada","lula à dorê","isca de peixe","pastel de feira","pastel de queijo",
+        "pastel de carne","pastel de camarão","pastel de vento","enroladinho","enroladinho de salsicha","empanada","risole","croquete",
+        "bolinho de bacalhau","bolinho de chuva","bolinho de arroz","bolinho de queijo","dadinho de tapioca","mandioca frita","polenta frita","polenta",
+        "angu","cuscuz paulista","cuscuz nordestino","tapioca com coco","beiju","pão de tapioca","pão na chapa","pão com manteiga",
+        "pão com mortadela","sanduíche natural","sanduíche de metro","bauru","joelho","hot pocket","calzone","pizza de calabresa",
+        "pizza de mussarela","pizza portuguesa","pizza quatro queijos","pizza de chocolate","pizza de frango com catupiry","pizza margherita","espaguete","talharim",
+        "penne","fettuccine","macarrão à bolonhesa","macarrão ao alho e óleo","macarrão instantâneo","miojo","carbonara","molho branco",
+        "molho de tomate","molho pesto","molho barbecue","molho de pimenta","ovo","ovo cozido","ovo mexido","gemada",
+        "ovo de codorna","salada de frutas","salada de batata","salada de maionese","salpicão","tabule","homus","babaganuche",
+        "quibe cru","esfirra aberta","esfirra fechada","charuto de folha","coalhada seca","kibe frito","sushi de salmão","hossomaki",
+        "uramaki","gyoza","tempurá","missô","edamame","ramen","udon","soba",
+        "curry","naan","samosa","pad thai","dim sum","rolinho primavera","frango xadrez","yakimeshi",
+        "taco","quesadilla","guacamole","fajita","paella","gazpacho","tortilha espanhola","empada de frango",
+        "bife de chorizo","empanada argentina","dulce de leche","alfajor","choripan","ceviche","poutine","fish and chips",
+        "waffle belga","pretzel","salsicha alemã","chucrute","strudel","goulash","borscht","fondue",
+        "raclette","crepe suíço","croque monsieur","quiche","ratatouille","escargot","foie gras","crème brûlée",
+        "baguete francesa","gelato","panna cotta","cannoli","focaccia","bruschetta","antipasto","carpaccio",
+        "gnocchi","lasanha de berinjela","berinjela à parmegiana","abobrinha recheada","tomate recheado","pimentão recheado","legumes grelhados","cenoura cozida",
+        "purê de batata","purê de mandioca","batata assada","batata doce","batata rústica","batata palha","batata-doce assada","inhame",
+        "cará","mandioquinha","jiló","quiabo","maxixe","chuchu","vagem","ervilha",
+        "lentilha","grão-de-bico","soja","tofu","seitan","castanha-de-caju","castanha-do-pará","amendoim",
+        "amendoim japonês","nozes","amêndoas","avelã","pistache","uva-passa","damasco seco","tâmara",
+        "figo","ameixa","pêssego","pera","kiwi","cereja","framboesa","amora",
+        "mirtilo","carambola","pitaya","lichia","romã","tangerina","mexerica","pomelo",
+        "laranja-lima","cupuaçu","graviola","pitanga","acerola","cajá","umbu","seriguela",
+        "buriti","bacuri","tucumã","pupunha","guaraná em pó","açaí puro","pão de queijo recheado","cheddar",
+        "catupiry","requeijão cremoso","maionese caseira","patê","presunto de parma","salame","mortadela","peito de peru",
+        "blanquet","copa","lombo","pernil","tender","leitoa","porchetta","bacon crocante",
+        "torresmo","couve refogada","farofa de ovo","farofa de bacon","vinagrete de feijão","arroz com lentilha","peru de natal","chester",
+        "rabanada de forno","panetone de chocolate","pão de ló","bolo de reis","bolo inglês","quindão","cuscuz de tapioca","cocada branca",
+        "cocada preta","doce de coco","doce de mamão","doce de figo","doce de batata-doce","doce de leite com coco","bala de leite","bala de goma",
+        "jujuba","marshmallow","pirulito de coração","chocolate branco","chocolate amargo","chocolate ao leite","barra de cereal","granola",
+        "aveia","iogurte com granola","tapioca doce","panqueca americana","omelete de queijo","pão de queijo com café"
+      ],
+      cantores: [
+        "Anitta","Ivete Sangalo","Caetano Veloso","Gilberto Gil","Chico Buarque","Roberto Carlos","Gal Costa","Maria Bethânia",
+        "Djavan","Milton Nascimento","Elis Regina","Tim Maia","Jorge Ben Jor","Rita Lee","Cazuza","Renato Russo",
+        "Legião Urbana","Skank","Jota Quest","Paralamas do Sucesso","Titãs","Barão Vermelho","Raul Seixas","Zeca Pagodinho",
+        "Beth Carvalho","Alcione","Martinho da Vila","Cartola","Clara Nunes","Luiz Gonzaga","Tom Jobim","Vinicius de Moraes",
+        "João Gilberto","Marisa Monte","Seu Jorge","Lenine","Péricles","Thiaguinho","Ludmilla","Pabllo Vittar",
+        "Gloria Groove","Luísa Sonza","Iza","Lexa","Jão","Liniker","Emicida","Criolo",
+        "Racionais MC's","Mano Brown","Projota","Xamã","Matuê","Djonga","Gusttavo Lima","Marília Mendonça",
+        "Maiara e Maraisa","Henrique e Juliano","Jorge e Mateus","Zé Neto e Cristiano","Luan Santana","Michel Teló","Sandy","Junior",
+        "Chitãozinho e Xororó","Zezé Di Camargo e Luciano","Leandro e Leonardo","Daniel","Bruno e Marrone","Simone e Simaria","Naiara Azevedo","Wesley Safadão",
+        "Xand Avião","MC Kevinho","MC Livinho","MC Poze do Rodo","MC Daniel","MC Hariel","MC Ryan SP","Alok",
+        "Vintage Culture","Claudia Leitte","Daniela Mercury","Carlinhos Brown","Margareth Menezes","Bell Marques","Chiclete com Banana","Babado Novo",
+        "Banda Eva","Harmonia do Samba","Raça Negra","Exaltasamba","Sorriso Maroto","Menos é Mais","Belo","Alexandre Pires",
+        "Ferrugem","Dilsinho","Mumuzinho","Arlindo Cruz","Fundo de Quintal","Grupo Revelação","Jorge Aragão","Teresa Cristina",
+        "Maria Rita","Zélia Duncan","Marina Lima","Ney Matogrosso","Cássia Eller","Pitty","Nando Reis","Capital Inicial",
+        "Charlie Brown Jr.","Chorão","CPM 22","NX Zero","Detonautas","Engenheiros do Hawaii","Lulu Santos","Kid Abelha",
+        "Biquini Cavadão","Ultraje a Rigor","Sepultura","Angra","Fernanda Montenegro","Lázaro Ramos","Wagner Moura","Rodrigo Santoro",
+        "Alice Braga","Sônia Braga","Taís Araújo","Camila Pitanga","Bruna Marquezine","Juliana Paes","Paolla Oliveira","Tony Ramos",
+        "Antônio Fagundes","Glória Pires","Fábio Porchat","Whindersson Nunes","Tatá Werneck","Paulo Gustavo","Ingrid Guimarães","Rafael Portugal",
+        "Danilo Gentili","Xuxa","Silvio Santos","Luciano Huck","Ana Maria Braga","Sabrina Sato","Felipe Neto","Kéfera",
+        "Virginia Fonseca","Carlinhos Maia","Os Trapalhões","Renato Aragão","Didi","Mussum","Zacarias","Dedé Santana",
+        "Tiago Iorc","Vitor Kley","Silva","Gabriel o Pensador","Marcelo D2","Rappin Hood","Sabotage","Rincon Sapiência",
+        "Baco Exu do Blues","BK","Orochi","L7NNON","Filipe Ret","Hungria","MC Cabelinho","MC Don Juan",
+        "MC Pedrinho","Fernando e Sorocaba","Cleber e Cauan","Gustavo Mioto","Lucas Lucco","Israel e Rodolffo","Eduardo Costa","Victor e Leo",
+        "João Bosco e Vinícius","Guilherme e Santiago","Hugo e Guilherme","Matheus e Kauan","Zé Felipe","Ana Castela","Turma do","Molejo",
+        "Só Pra Contrariar","Katinguelê","Art Popular","Tiee","Gonzaguinha","Ivan Lins","Fagner","Elba Ramalho",
+        "Alceu Valença","Geraldo Azevedo","Zé Ramalho","Fafá de Belém","Simone","Leila Pinheiro","Maria Gadú","Ana Carolina",
+        "Vanessa da Mata","Paula Fernandes","Roberta Sá","Mart'nália","Zeca Baleiro","Adriana Calcanhotto","Chico César","Nara Leão",
+        "Sérgio Mendes","Baden Powell","Dorival Caymmi","Dolores Duran","Elza Soares","Jair Rodrigues","Wilson Simonal","Erasmo Carlos",
+        "Wanderléa","Os Mutantes","Novos Baianos","Secos & Molhados","Roupa Nova","RPM","Ira!","Plebe Rude",
+        "Blitz","Ritchie","Lobão","Paulo Ricardo","Frejat","Marcelo Camelo","Los Hermanos","O Rappa",
+        "Natiruts","Cidade Negra","Planet Hemp","Bezerra da Silva","Dona Ivone Lara","Paulinho da Viola","Noel Rosa","Adoniran Barbosa",
+        "Pixinguinha","Ary Barroso","Carmen Miranda","Dalva de Oliveira","Ângela Maria","Cauby Peixoto","Nelson Gonçalves","Agnaldo Timóteo",
+        "Reginaldo Rossi","Odair José","Waldick Soriano","Amado Batista","Sidney Magal","Fábio Jr.","Léo Santana","Pedro Sampaio",
+        "Mallu Magalhães","Duda Beat","Tulipa Ruiz","Anavitória","Lagum","Melim","Atitude 67","Gaby Amarantos",
+        "Joelma","Calcinha Preta","Banda Calypso","Aviões do","Mastruz com Leite","Falamansa","Dominguinhos","Sivuca",
+        "Hermeto Pascoal","Marieta Severo","Regina Casé","Lília Cabral","Débora Falabella","Grazi Massafera","Rodrigo Faro","Murilo Benício",
+        "Selton Mello","Matheus Nachtergaele","Marcos Palmeira","Thiago Lacerda","Reynaldo Gianecchini","Cauã Reymond","Rodrigo Hilbert","Fernanda Lima",
+        "Giovanna Antonelli","Fernanda Paes Leme","Maisa","Larissa Manoela","Sophia Abrahão","Marcelo Adnet","Leandro Hassum","Thiago Ventura",
+        "Afonso Padilha","Gregório Duvivier","Tiago Leifert","Fausto Silva","Gugu Liberato","Raul Gil","Eliana","Angélica",
+        "Fátima Bernardes","Celso Portiolli","Tom Cavalcante","Chico Anysio","Jô Soares","Hebe Camargo","Gilberto Barros","Márcio Garcia",
+        "Camila Queiroz","Isis Valverde","Marina Ruy Barbosa","Bruna Linzmeyer","Deborah Secco","Alessandra Negrini","Claudia Raia","Cláudia Abreu",
+        "Susana Vieira","Regina Duarte","Eva Wilma","Nathalia Timberg","Zezé Motta","Milton Gonçalves","Lima Duarte","Stênio Garcia",
+        "José Mayer","Tarcísio Meira","Francisco Cuoco","Walmor Chagas","Paulo Autran","Procópio Ferreira","Grande Otelo","Oscarito",
+        "Mazzaropi","Costinha","Ronald Golias","Evaldo Braga","Dudu Nobre","Neguinho da Beija-Flor","Diogo Nogueira","Gustavo Lima",
+        "Paulinho Moska","Samuel Rosa","Toquinho","Sandra de Sá","Preta Gil","Mônica Salmaso","Zizi Possi","Guilherme Arantes",
+        "Kid Vinil","Rodolfo Abrantes","Supla","Dinho Ouro Preto","Samuel","Alexandre Nero","Gabriel Diniz","Solange Almeida",
+        "Taty Girl","Michele Andrade","Márcia Fellipe","Aretuza Lovi","Lia Clark","Mc Carol","Karol Conká","Tássia Reis",
+        "Negra Li","Flora Matos","Drik Barbosa","Luedji Luna","Marina Sena","Agnes Nunes","Rubel","Baiana System",
+        "Bala Desejo","Gilsons","Jorge Vercillo","Leoni","Paula Toller","Dado Villa-Lobos","Marcelo Bonfá","Herbert Vianna",
+        "Bi Ribeiro","João Barone","Arnaldo Antunes","Tony Bellotto","Sérgio Britto","Branco Mello","Charles Gavin","Paulo Miklos"
+      ],
+      natureza: [
+        "árvore","floresta","selva","savana","deserto","montanha","vulcão","rio",
+        "lago","lagoa","oceano","mar","praia","ilha","cachoeira","caverna",
+        "cânion","geleira","iceberg","pântano","manguezal","campo","pradaria","planície",
+        "vale","colina","penhasco","falésia","duna","recife de coral","chuva","trovão",
+        "relâmpago","raio","tempestade","furacão","tornado","neve","granizo","neblina",
+        "orvalho","arco-íris","vento","brisa","nuvem","aurora boreal","eclipse","sol",
+        "lua","estrela","cometa","meteoro","galáxia","planeta","Via Láctea","rosa",
+        "girassol","margarida","orquídea","tulipa","lírio","jasmim","lavanda","cacto",
+        "samambaia","bambu","musgo","trevo","vitória-régia","ipê","jabuticabeira","mangueira",
+        "coqueiro","palmeira","pinheiro","carvalho","baobá","sequoia","seringueira","araucária",
+        "pedra","areia","lama","terra","argila","cristal","diamante","ouro",
+        "folha","galho","raiz","semente","flor","grama","cogumelo","casca de árvore",
+        "tronco","fonte","nascente","córrego","riacho","poça","onda","maré",
+        "correnteza","redemoinho","pôr do sol","nascer do sol","noite estrelada","lua cheia","lua nova","sol da manhã",
+        "chuva de verão","Amazônia","Pantanal","Cerrado","Mata Atlântica","Caatinga","Cataratas do Iguaçu","Pão de Açúcar",
+        "Fernando de Noronha","Lençóis Maranhenses","Monte Everest","Sahara","Rio Amazonas","Pampa","Chapada Diamantina","Chapada dos Veadeiros",
+        "Monte Roraima","Serra do Mar","Serra da Mantiqueira","Rio São Francisco","Rio Paraná","Rio Tietê","Rio Nilo","Rio Mississipi",
+        "Rio Congo","Rio Danúbio","Rio Tâmisa","Rio Sena","Rio Ganges","Rio Yangtzé","Himalaia","Alpes",
+        "Andes","Montanhas Rochosas","Monte Fuji","Monte Kilimanjaro","Monte Vesúvio","Grand Canyon","Saara","Deserto do Atacama",
+        "Sibéria","Antártida","Ártico","Polo Norte","Polo Sul","Grande Barreira de Corais","Mar Vermelho","Mar Morto",
+        "Mar do Caribe","Oceano Pacífico","Oceano Atlântico","Oceano Índico","Oceano Ártico","Triângulo das Bermudas","Cataratas do Niágara","Cataratas Vitória",
+        "Salto Ángel","Lago Titicaca","Lago Ness","Lago Baikal","Grandes Lagos","Mar Cáspio","Ilha de Páscoa","Havaí",
+        "Galápagos","Madagascar","Ilhas Maldivas","Atol","Península","Istmo","Estreito","Baía",
+        "Enseada","Golfo","Delta","Estuário","Igarapé","Corredeira","Poço","Oásis",
+        "Fonte termal","Gêiser","Fumarola","Lava","Magma","Cratera","Caldeira","Terremoto",
+        "Tsunami","Maremoto","Erosão","Avalanche","Deslizamento","Enchente","Seca","Onda de calor",
+        "Onda de frio","Geada","Gelo","Floco de neve","Estalactite","Estalagmite","Cristal de quartzo","Ametista",
+        "Esmeralda","Rubi","Safira","Opala","Turmalina","Topázio","Rocha","Pedregulho",
+        "Seixo","Areia movediça","Barro","Cascalho","Granito","Mármore","Calcário","Carvão",
+        "Petróleo","Prata","Cobre","Ferro","Sal marinho","Fóssil","Âmbar","Pérola",
+        "Concha","Alga","Alga marinha","Maré alta","Maré baixa","Ressaca","Onda gigante","Corrente marítima",
+        "Cardume","Recife","Banco de areia","Dunas brancas","Mangue","Restinga","Brejo","Várzea",
+        "Igapó","Savana africana","Tundra","Taiga","Estepe","Floresta tropical","Floresta de pinheiros","Floresta de bambu",
+        "Bosque","Clareira","Trilha","Gruta","Toca","Ninho","Colmeia","Formigueiro",
+        "Teia de aranha","Casulo","Folha seca","Pétala","Botão de flor","Fruto","Espinho","Seiva",
+        "Resina","Cipó","Trepadeira","Hera","Bromélia","Bananeira","Eucalipto","Cedro",
+        "Mogno","Jacarandá","Pau-brasil","Castanheira","Salgueiro","Cerejeira","Oliveira","Figueira",
+        "Macieira","Laranjeira","Limoeiro","Cafeeiro","Cana-de-açúcar","Trigo","Arroz","Milho no pé",
+        "Soja","Algodão","Café","Cacau","Capim","Trevo de quatro folhas","Dente-de-leão","Violeta",
+        "Cravo","Crisântemo","Hortênsia","Begônia","Azaleia","Camélia","Magnólia","Flor de lótus",
+        "Flor de cerejeira","Antúrio","Copo-de-leite","Gérbera","Gardênia","Alecrim","Manjericão","Hortelã",
+        "Boldo","Camomila","Erva-cidreira","Arruda","Guiné","Espada-de-são-jorge","Comigo-ninguém-pode","Fungo",
+        "Líquen","Mofo","Planta carnívora","Dioneia","Xique-xique","Babaçu","Carnaúba","Juazeiro",
+        "Baraúna","Angico","Umbuzeiro","Pau-ferro","Amanhecer","Entardecer","Crepúsculo","Lua crescente",
+        "Lua minguante","Eclipse solar","Eclipse lunar","Superlua","Lua de sangue","Chuva de meteoros","Estrela cadente","Constelação",
+        "Cruzeiro do Sul","Três Marias","Ursa Maior","Órion","Nebulosa","Buraco negro","Supernova","Sistema Solar",
+        "Mercúrio","Vênus","Marte","Júpiter","Saturno","Urano","Netuno","Plutão",
+        "Anéis de Saturno","Mancha Vermelha","Cinturão de asteroides","Primavera","Verão","Outono","Inverno","Solstício",
+        "Equinócio","Ciclone","Monção","Névoa","Cerração","Relâmpago de verão","Arco-íris duplo","Halo solar",
+        "Miragem","Maré vermelha","Chuva ácida","Efeito estufa","Camada de ozônio","Aquecimento global","Nuvem de tempestade","Cumulonimbus",
+        "Cirro","Estrato","Cúmulo","Garoa","Chuvisco","Temporal","Dilúvio","Aguaceiro",
+        "Trovoada","Orvalho da manhã"
+      ],
+      proibido: [
+        "peido em público","elevador com o chefe","calça rasgando no meio da rua","chamar a professora de mãe","mandar mensagem para a pessoa errada","mandar áudio para a pessoa errada","ficar com comida no dente","cair na frente de todo mundo",
+        "esquecer o nome da pessoa","falar tchau e ir para o mesmo lado","cantar sozinho e alguém ouvir","empurrar a porta que é de puxar","puxar a porta que é de empurrar","acenar para quem não era comigo","responder você também para o garçom","chamar o namorado pelo nome do ex",
+        "cumprimentar a pessoa errada","espirrar na hora do silêncio","barriga roncando na prova","camiseta do avesso","meia furada","pegar o celular errado","esquecer o microfone ligado","ficar mudo na videochamada",
+        "curtir foto antiga sem querer","tropeçar no degrau","sentar na cadeira que quebra","bater a cabeça no vidro","ficar com o zíper aberto","voz falhando na hora de cantar","engasgar com a própria saliva","dar bom dia à noite",
+        "tirar foto com o dedo na lente","esquecer a senha do celular","escorregar na casca de banana","erro de português no cartaz","ser pego dançando sozinho","falar sozinho","esquecer a fala na apresentação","slide travando na apresentação",
+        "cobrar o que já foi pago","passar vergonha no karaokê","confundir o nome da sogra","beijo no ar que ninguém retribuiu","soluço na hora errada","cadarço desamarrado","bocejar na frente do chefe","dormir na aula",
+        "babar no travesseiro","cabelo bagunçado de manhã","cara de sono na foto","foto de documento horrível","ligar para a pessoa errada","ficar sem assunto","silêncio constrangedor","abraço desencontrado",
+        "aperto de mão errado","rir da piada sem graça","dar parabéns para quem não faz aniversário","esquecer o aniversário do amor","chamar atendente de você","dançar fora do ritmo","chegar atrasado e todo mundo olhar","trocar o nome do amigo",
+        "sair do banheiro com papel no pé","vazar o segredo sem querer","apelido de infância vergonhoso","foto de bebê pelado no álbum","falar bobagem sem pensar","sobrenome engraçado na chamada","confundir sal com açúcar","queimar o arroz",
+        "errar o caminho com o GPS","carro morrendo no sinal","ficar preso na catraca","derrubar a bandeja no refeitório","molhar a camiseta","manchar a roupa branca","ficar com papel na cara","elogio para a pessoa errada",
+        "ir para a festa errada","usar a mesma roupa que o colega","voz de taquara rachada","risada estranha","pisar no pé da pessoa","tropeçar no próprio pé","pedir desculpa para a porta","bater na porta de vidro",
+        "descer a escada e errar o degrau","errar o próprio nome","trocar as letras na hora de falar","falar errado na frente de todos","cuspir enquanto fala","cuspir sem querer","espirrar e soltar o chiclete","engolir o chiclete",
+        "mastigar de boca aberta","derrubar o sorvete no chão","sorvete caindo da casquinha","derrubar o sorvete na roupa","molho de tomate na camisa branca","farelo na barba","farelo no peito","alface no dente",
+        "pimenta no dente","batom no dente","batom borrado","rímel borrado","maquiagem escorrendo","cabelo preso no zíper","cabelo preso na porta","cabelo no prato",
+        "cabelo no copo","roupa presa na porta do carro","calça apertada demais","botão da camisa saltando","saia levantada pelo vento","vento na saia","vento no cabelo","bandeira na cara",
+        "peruca saindo do lugar","chapéu voando","boné voando","sombrinha virando","guarda-chuva invertendo","chinelo arrebentando","sapato soltando a sola","salto quebrando",
+        "salto preso na grade","cair de salto","cair de patins","cair de bicicleta","cair de skate","cair da cadeira","cair da cama","cair da escada",
+        "cair no mar","cair na piscina vestido","cair na lama","escorregar no molhado","escorregar no gelo","bater o dedinho na quina","bater o cotovelo","bater a testa",
+        "bater o carro na garagem","arranhar o carro do vizinho","esquecer onde estacionou","procurar o carro no estacionamento","apertar o botão errado no elevador","ficar preso no elevador","elevador parando entre andares","andar pro lado errado",
+        "entrar no banheiro errado","abrir a porta do banheiro ocupado","esquecer de trancar o banheiro","descarga que não funciona","papel higiênico acabando","sair do banheiro com a calça molhada","lavar a mão e molhar a roupa","secador de mão barulhento",
+        "torneira que espirra","secar a mão na calça","esquecer a toalha","esquecer o shampoo no chuveiro","esquecer o óculos na cabeça","procurar o celular com o celular na mão","procurar o óculos que está no rosto","falar no mudo",
+        "falar com a câmera desligada","câmera ligada sem querer","filtro de gato na reunião","filtro de batata na reunião","gato passando na frente da câmera","criança invadindo a reunião","cachorro latindo na reunião","campainha tocando na reunião",
+        "esquecer de sair da chamada","compartilhar a tela errada","abrir aba indesejada na apresentação","notificação vergonhosa na tela","papel de parede embaraçoso","foto antiga aparecendo na tela","histórico do navegador à mostra","mensagem enviada antes da hora",
+        "mensagem com erro de digitação","corretor trocando a palavra","autocorreção engraçada","mandar o coração errado","mandar figurinha errada","mandar print para a pessoa certa errada","responder no grupo errado","mandar mensagem no grupo da família",
+        "mandar áudio de 5 minutos","áudio com barulho de fundo","áudio com risada dos outros","ligar sem querer","ligar de bolso","fazer chamada de vídeo sem querer","atender ligação no viva-voz","toque de celular constrangedor",
+        "música alta no fone aberto","fone desconectando no ônibus","música estranha no shuffle","cantar a música errada","errar a letra da música","cantar alto com fone de ouvido","dançar sozinho no corredor","dançar na cozinha",
+        "dançar na frente do espelho","ensaiar discurso no chuveiro","falar com o espelho","conversar com o cachorro","conversar com a planta","conversar com a TV","falar sozinho no ônibus","gritar com o jogo",
+        "xingar o jogo","perder o jogo para criança","perder no jogo da velha","perder no par ou ímpar","perder no pedra papel tesoura","perder para a vovó no dominó","ganhar e comemorar demais","comemorar o gol errado",
+        "comemorar sozinho","aplaudir na hora errada","aplaudir antes do fim","rir sozinho no cinema","chorar com propaganda","chorar com desenho animado","chorar no filme e todo mundo ver","fungar alto no filme",
+        "pipoca caindo no chão do cinema","sentar no lugar errado do cinema","sentar na cadeira ocupada","sentar no banco molhado","sentar no sofá errado","sentar em cima do controle","sentar no óculos","pisar no óculos",
+        "pisar no próprio cadarço","pisar na barra da calça","pisar no rabo do gato","pisar em cocô","pisar na poça","pisar no chiclete","pisar na casca de banana","pisar no brinquedo à noite",
+        "pisar no Lego","acordar com marca de travesseiro","acordar com a cara inchada","acordar com a boca aberta","acordar no ônibus no ponto final","acordar no cinema","acordar sem saber onde está","dormir no ônibus",
+        "dormir de boca aberta","dormir na reunião","dormir no sofá da visita","roncar alto","roncar na frente de todos","falar dormindo","andar sonâmbulo","sonhar e falar em voz alta",
+        "chamar o professor de pai","chamar a vovó de tia","chamar o chefe de amor","chamar o amigo de moço","chamar a prima de tia","chamar o pai de professor","chamar alguém pelo nome errado","esquecer o nome do vizinho",
+        "esquecer o próprio telefone","esquecer a senha do wi-fi","esquecer o código do cartão","esquecer a carteira em casa","esquecer o dinheiro no caixa","esquecer a mochila no ônibus","esquecer o guarda-chuva","esquecer o lanche",
+        "esquecer a lição","esquecer o aniversário do amigo","esquecer o que ia falar","esquecer a fala no teatro","esquecer a letra na formatura","esquecer o discurso do casamento","esquecer o nome do noivo","esquecer o próprio CPF",
+        "esquecer o RG","esquecer o crachá","chegar na festa e ninguém chegou","chegar na festa fantasiado errado","chegar na reunião no dia errado","chegar sem roupa combinando","chegar com a mesma roupa","chegar de pijama na escola",
+        "chegar de chinelo diferente","usar sapatos trocados","usar meias de cores diferentes","usar a camisa do time rival","torcer para o time errado","gritar gol no jogo errado","falar mal do time do amigo","falar mal sem saber que ele estava ouvindo",
+        "falar mal da comida e o cozinheiro ouviu","elogiar a comida errada","falar que está ótimo e engasgar","engasgar com água","engasgar com farofa","engasgar com a risada","engasgar com a própria língua","tossir sem parar",
+        "soluçar sem parar","rir sem parar na hora errada","dar risada alta no silêncio","dar risada de nervoso","ter ataque de riso na aula","ter ataque de riso na prova","mandar beijo para o cachorro","beijar o rosto errado",
+        "dar bom dia para o poste","dar tchau para o espelho","dar tchau para quem não era","acenar de volta sem querer","apertar a mão do garçom","abraçar a pessoa errada","abraçar quem não queria","abraço longo demais",
+        "abraço curto demais","beijo na bochecha errada","dois beijos ou um","estender a mão e levar um fora","estender a mão para o ar","cumprimentar e ninguém responder","bater a mão no vazio","pedir o prato errado",
+        "pedir a conta errada","pagar a conta errada","falar o valor errado","trocar o troco","dar gorjeta demais","dar gorjeta de menos","cartão recusado no caixa","cartão recusado no restaurante",
+        "esquecer de pagar","sair sem pagar sem querer","voltar para pagar","derrubar prato no restaurante","derrubar copo no restaurante","derrubar a sopa","derrubar o café","derrubar o refrigerante",
+        "derrubar a garrafa de vinho","derrubar o bolo","derrubar o presente","derrubar a bandeja de salgados","derrubar o celular no vaso","derrubar o celular no rosto","derrubar o celular na cara deitado","derrubar o celular na água",
+        "derrubar as compras","derrubar os livros","derrubar as moedas","derrubar o troco","quebrar o copo na casa dos outros","quebrar o vaso da sogra","quebrar o prato novo","quebrar a unha",
+        "quebrar o salto","quebrar a cadeira","quebrar o óculos do amigo","quebrar a tela do celular novo","rasgar a calça agachando","rasgar a camisa","rasgar o vestido","rasgar a meia",
+        "rasgar o convite","rasgar a nota","rasgar o ingresso","rasgar a prova"
+      ],
+      apps: [
+        "Instagram","WhatsApp","Facebook","TikTok","YouTube","Kwai","Twitter","Telegram",
+        "Snapchat","Pinterest","LinkedIn","Discord","Twitch","Reddit","Threads","BeReal",
+        "Tinder","Bumble","Badoo","Uber","99","iFood","Rappi","Mercado Livre",
+        "Shopee","Shein","Amazon","AliExpress","OLX","Netflix","Prime Video","Disney+",
+        "Max","Globoplay","Spotify","Deezer","YouTube Music","Apple Music","Shazam","Waze",
+        "Google Maps","Google Chrome","Gmail","Google Drive","Google Fotos","Google Tradutor","Google Agenda","Meet",
+        "Zoom","Teams","Skype","Duolingo","Nubank","Pix","PicPay","Mercado Pago",
+        "Banco Inter","Itaú","Bradesco","Banco do Brasil","Caixa Tem","Gov.br","Meu INSS","Roblox",
+        "Minecraft","Free Fire","Fortnite","Among Us","Candy Crush","Clash Royale","Subway Surfers","Pokémon GO",
+        "Steam","Canva","CapCut","InShot","Lightroom","Photoshop","Notion","Word",
+        "Excel","PowerPoint","Bloco de Notas","Calculadora","Câmera","Galeria","Relógio","Calendário",
+        "Lanterna","ChatGPT","Claude","Gemini","Alexa","Siri","Strava","Kindle",
+        "Audible","Wattpad","Tumblr","Vimeo","SoundCloud","WeChat","Messenger","Signal",
+        "Stories","Reels","Direct","Status do WhatsApp","Close Friends","Feed","Explorar","Mensagem de voz",
+        "Figurinha","Emoji","GIF","Tinder Gold","Booking","Airbnb","Decolar","Trivago",
+        "Spotify Wrapped","Netflix Party","Letterboxd","Goodreads","Yahoo","Bing","Google","Wikipedia",
+        "Pinterest Ideias","Tinder Match","Cinemark","Ingresso.com","Sympla","Zé Delivery","Loggi","Cabify",
+        "Lyft","Quinto Andar","Vivo","Claro","Tim","Oi","Meu Vivo","Magalu",
+        "Americanas","Casas Bahia","Kabum","Google Meet","Google Docs","Google Planilhas","Google Apresentações","Google Classroom",
+        "Google Lens","Google Assistente","Google Play","Google Pay","Google Earth","Google Keep","Google Formulários","Google Home",
+        "Google Podcasts","Google Duo","Google Allo","Google Street View","Google Fit","Google Notícias","Chrome","Firefox",
+        "Edge","Opera","Brave","DuckDuckGo","Yandex","Baidu","Waze Carpool","Moovit",
+        "Citymapper","Mapas da Apple","Apple Pay","Apple TV","FaceTime","iMessage","AirDrop","App Store",
+        "iCloud","Tidal","Napster","Amazon Music","Last.fm","SoundHound","Genius","Cifra Club",
+        "Letras","Vagalume","Palco MP3","Smule","StarMaker","WhatsApp Web","WhatsApp Business","WhatsApp Pay",
+        "Facebook Messenger","Facebook Marketplace","Facebook Grupos","Messenger Kids","Threads Meta","Bluesky","Mastodon","Truth Social",
+        "Parler","Clubhouse","Periscope","MSN Messenger","ICQ","Orkut","Fotolog","MySpace",
+        "Hi5","Badoo Chat","Happn","Grindr","Hinge","OkCupid","Feeld","Coffee Meets Bagel",
+        "Inner Circle","Bumble BFF","Meetup","Eventbrite","Sympla Eventos","Ingresso Rápido","Uber Eats","99Food",
+        "Keeta","Rappi Turbo","James Delivery","Daki","Cornershop","Magalu Pay","Americanas Entrega","Submarino",
+        "Shoptime","Kabum Gamer","Pichau","Terabyte","Buscapé","Jusbrasil","Enjoei","Shein Moda",
+        "Temu","eBay","Etsy","Alibaba","Mercado Bitcoin","Binance","Coinbase","MetaMask",
+        "Trust Wallet","Nubank Roxinho","C6 Bank","Neon","Next","Will Bank","PagBank","PagSeguro",
+        "Mercado Pago Cartão","Inter Shop","XP Investimentos","BTG","Warren","Nu Invest","Santander","Caixa FGTS",
+        "Carteira de Trabalho Digital","e-Título","CNH Digital","Poupatempo","Receita Federal","Meu Imposto de Renda","Conecte SUS","Meu SUS Digital",
+        "Cartão de Vacina","Detran","Sem Parar","ConectCar","Zul","EstaR","Waze Radar","Sygic",
+        "HERE WeGo","Maps.me","AllTrails","Wikiloc","Komoot","Garmin Connect","Fitbit","Samsung Health",
+        "Apple Saúde","Mi Fit","Zepp","Nike Run Club","Adidas Running","MyFitnessPal","Yazio","Lifesum",
+        "Calm","Headspace","Meditopia","Insight Timer","Sleep Cycle","Flo","Clue","Natural Cycles",
+        "Doctoralia","Dr. Consulta","Drogasil","Droga Raia","Pague Menos","Panvel","Memed","Zenklub",
+        "Psicologia Viva","Wysa","Reflectly","Daylio","Day One","Evernote","OneNote","Todoist",
+        "Trello","Asana","Slack","Microsoft To Do","Any.do","TickTick","Forest","Habitica",
+        "Zoom Meetings","Webex","Google Chat","Discord Servidores","Telegram Canais","Signal Mensagens","Viber","KakaoTalk",
+        "WeChat Pay","Alipay","Grab","Gojek","Ola","Didi","Bolt","inDrive",
+        "BlaBlaCar","Lime","Tembici","Yellow","Grin","Bird","TikTok Shop","Kwai Go",
+        "Likee","Triller","Dubsmash","Musical.ly","Snap Map","Bitmoji","Lens Studio","Picsart",
+        "VSCO","Snapseed","Facetune","Remini","FaceApp","Meitu","B612","Retrica",
+        "Prisma","Lensa","Adobe Express","Adobe Premiere Rush","Premiere Pro","After Effects","Illustrator","Figma",
+        "Sketch","Procreate","Blender","Unity","Unreal Engine","GitHub","GitLab","Stack Overflow",
+        "VS Code","Replit","CodePen","Termux","Duolingo Max","Babbel","Busuu","Rosetta Stone",
+        "Memrise","HelloTalk","Tandem","Quizlet","Khan Academy","Coursera","Udemy","Descomplica",
+        "Brainly","Photomath","Wolfram Alpha","Mathway","Geogebra","Passei Direto","Me Salva","Toda Matéria",
+        "Kindle Unlimited","Skoob","Wattpad Livros","Kobo","Scribd","Spotify Audiolivros","Storytel","Skeelo",
+        "Leya","Netflix Jogos","Disney Plus Hotstar","Paramount+","Star+","Apple TV+","HBO Max","Crunchyroll",
+        "Funimation","Twitch Prime","Kick","Rumble","Dailymotion","Vevo","Pluto TV","Tubi",
+        "Plex","Kodi","Stremio","Telecine","Premiere","Sportv","ge globo","Cartola FC",
+        "OneFootball","FotMob","Sofascore","Flashscore","365Scores","ESPN","DAZN","Pokémon Unite",
+        "Pokémon Café","Clash of Clans","Brawl Stars","Hay Day","Boom Beach","Coin Master","Township","Homescapes",
+        "Gardenscapes","Toon Blast","Royal Match","Words with Friends","Wordle","Termo","Letreco","Dueto",
+        "Quarteto","Sudoku","Paciência","Jogo da Cobrinha","Tetris","Flappy Bird","Temple Run","Angry Birds",
+        "Fruit Ninja","Plants vs Zombies","Cut the Rope","My Talking Tom","Talking Angela","The Sims Mobile","Sims FreePlay","Stumble Guys",
+        "Fall Guys","Rocket League","Valorant","League of Legends","Wild Rift","Dota 2","Counter-Strike","PUBG",
+        "Call of Duty Mobile","Garena","Epic Games","Battle.net","Xbox","PlayStation App","Nintendo Switch Online","GeForce Now",
+        "Stadia","Roblox Studio","Minecraft Education","Terraria","Stardew Valley","Genshin Impact","Honkai Star Rail","Mobile Legends",
+        "Arena of Valor","Ragnarok","Tibia","Habbo","Club Penguin","Moshi Monsters","Poptropica","Neopets",
+        "Second Life","IMVU","Zepeto","VRChat","Meta Quest","Beat Saber","Alexa Echo","Google Nest",
+        "Philips Hue","Smart Life","Tuya","Mi Home","Arlo","Tesla","Mercedes me","myBMW",
+        "Ford Pass","Shell","Ipiranga","Petrobras Premmia","Livelo","Smiles","Latam Pass","Azul Fidelidade",
+        "Gol","Latam","Azul","Voe Azul","Skyscanner","Kayak","Expedia","Hotéis.com",
+        "Hurb","123 Milhas","MaxMilhas","Booking.com","Airbnb Experiências","TripAdvisor","Foursquare","Yelp",
+        "TheFork","Rappi Restaurantes","Getninjas","Workana","99Freelas","Fiverr","Upwork","Indeed",
+        "Catho","Vagas.com","InfoJobs","Gupy","Glassdoor","LinkedIn Learning","Behance","Dribbble",
+        "DeviantArt","ArtStation","Medium","Substack","Blogger","WordPress","Squarespace","Linktree",
+        "Beacons","Hotmart","Kiwify","Eduzz","Monetizze","Braip","Canva Pro","CapCut Templates",
+        "Mobizen","AZ Screen Recorder","OBS","StreamLabs","Loom","Calendly","Doodle","Dropbox",
+        "OneDrive","Mega","WeTransfer","Send Anywhere","ShareIt","Xender","Chromecast","Spotify Connect",
+        "Shazam Pop","Lanterna do celular","Bússola","Nível","Gravador de voz","Cronômetro","Alarme","Despertador",
+        "Clima","Carteira","Contatos","Telefone","SMS","Arquivos","Configurações","Play Store"
+      ]
+    };
+
+    const NAME = { andrey:'Andrey', gica:'Gica' };
+    const otherOf = p => p === 'andrey' ? 'gica' : 'andrey';
+    const PASS_WAIT_SECS = 10;          // espera antes de liberar a vez do outro
+    const UNKNOWN_BONUS_SECS = 5;       // "Não conheço" soma segundos ao relógio
+    const RESET_TIMER_ON_HIT = true;    // acertou: o tempo da próxima palavra recomeça
+
+    const views = {
+      setup:$('qseV-setup'), count:$('qseV-count'), play:$('qseV-play'), end:$('qseV-end'), final:$('qseV-final')
+    };
+    const el = {
+      card:$('qseCard'), score:$('qseScore'), sa:$('qseSA'), sg:$('qseSG'), start:$('qseStart'), hint:$('qseHint'),
+      countWho:$('qseCountWho'), countNum:$('qseCountNum'), turn:$('qseTurn'), guesser:$('qseGuesser'),
+      wordCard:$('qseWordCard'), word:$('qseWord'), plus:$('qsePlus'), tag:$('qseTag'), say:$('qseSay'),
+      time:$('qseTime'), bar:$('qseBar'), ok:$('qseOk'), skip:$('qseSkip'), laugh:$('qseLaugh'), unknown:$('qseUnknown'),
+      timeup:$('qseTimeUp'), endTitle:$('qseEndTitle'), endSub:$('qseEndSub'), wait:$('qseWait'), waitLbl:$('qseWaitLbl'),
+      waitNum:$('qseWaitNum'), waitBar:$('qseWaitBar'), next:$('qseNext'),
+      fA:$('qseFA'), fG:$('qseFG'), fAv:$('qseFAv'), fGv:$('qseFGv'), fAl:$('qseFAl'), fGl:$('qseFGl'), winner:$('qseWinner')
+    };
+
+    const cfg = { first:null, cat:'aleatorio', secs:60 };
+    const newState = () => ({ guesser:null, scores:{ andrey:0, gica:0 }, turns:0, hits:0, bags:{}, lastCat:null, lastWord:null,
+                              running:false, deadline:0, total:0, lastS:null, waitEnd:0 });
+    let st = newState(), cur = 'setup', timers = [], raf = 0;
+
+    const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+    function clearTimers(){ timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); st.running = false; }
+    function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    const pts = n => n + (n === 1 ? ' ponto' : ' pontos');
+    function restart(node, cls){ node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
+
+    // sorteia a categoria (igual chance para cada uma) e depois uma palavra dela, sem repetir até acabar a lista
+    function pickCard(){
+      const keys = cfg.cat === 'aleatorio' ? Object.keys(BANK) : [cfg.cat];
+      let k = keys[Math.floor(Math.random() * keys.length)];
+      if(keys.length > 1 && k === st.lastCat){
+        const others = keys.filter(x => x !== st.lastCat);
+        k = others[Math.floor(Math.random() * others.length)];
+      }
+      if(!st.bags[k] || !st.bags[k].length){
+        const bag = st.bags[k] = shuffle(BANK[k].slice());
+        const n = bag.length;
+        if(n > 1 && bag[n - 1] === st.lastWord){ const t = bag[0]; bag[0] = bag[n - 1]; bag[n - 1] = t; }
+      }
+      st.lastCat = k; st.lastWord = st.bags[k].pop();
+      return { cat:k, word:st.lastWord };
+    }
+    function showCard(anim){
+      const c = pickCard(), rule = c.cat === 'proibido';
+      el.word.textContent = c.word;
+      el.word.classList.toggle('long', c.word.length > 26);
+      el.tag.textContent = CATS[c.cat].e + ' ' + CATS[c.cat].n;
+      el.wordCard.classList.toggle('rule', rule);
+      el.say.classList.toggle('rule', rule);
+      el.say.textContent = rule ? '😐 Proibido rir! Se quem adivinha rir, perde 1 ponto' : 'Responda só com sim ou não!';
+      el.laugh.hidden = !rule;
+      el.word.classList.remove('rev', 'slide');
+      restart(el.word, anim);
+    }
+
+    function show(name){
+      if(cur !== name){ views[cur].classList.remove('on'); views[name].classList.add('on'); cur = name; }
+      el.score.classList.toggle('hide', name === 'setup' || name === 'final');
+    }
+    function updateScore(bumpP){
+      el.sa.textContent = st.scores.andrey; el.sg.textContent = st.scores.gica;
+      if(bumpP) restart(bumpP === 'andrey' ? el.sa : el.sg, 'bump');
+    }
+    function burst(host, n, spread){
+      for(let i = 0; i < n; i++){
+        const s = document.createElement('span');
+        s.className = 'qse-spark'; s.textContent = i % 3 === 0 ? '❀' : '♥';
+        const a = Math.PI * 2 * i / n + Math.random() * 0.4, d = (spread || 80) * (0.6 + Math.random() * 0.6);
+        s.style.setProperty('--bx', Math.cos(a) * d + 'px');
+        s.style.setProperty('--by', Math.sin(a) * d * (host === el.wordCard ? 0.55 : 1) + 'px');
+        s.addEventListener('animationend', () => s.remove());
+        host.appendChild(s); setTimeout(() => s.remove(), 1000);
+      }
+    }
+    function floatPlus(text, neg){
+      el.plus.textContent = text; el.plus.classList.toggle('neg', !!neg); restart(el.plus, 'go');
+    }
+
+    /* ---------- tela inicial ---------- */
+    function syncSetup(){
+      screenEl.querySelectorAll('.qse-opt').forEach(b => {
+        let on = false;
+        if(b.dataset.first) on = cfg.first === b.dataset.first;
+        else if(b.dataset.cat) on = cfg.cat === b.dataset.cat;
+        else if(b.dataset.secs) on = cfg.secs === +b.dataset.secs;
+        b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      el.start.disabled = !cfg.first;
+      el.hint.classList.toggle('off', !!cfg.first);
+    }
+    screenEl.addEventListener('click', e => {
+      const b = e.target.closest('.qse-opt');
+      if(!b || cur !== 'setup') return;
+      if(b.dataset.first) cfg.first = b.dataset.first;
+      if(b.dataset.cat) cfg.cat = b.dataset.cat;
+      if(b.dataset.secs) cfg.secs = +b.dataset.secs;
+      syncSetup();
+    });
+
+    /* ---------- fluxo do jogo ---------- */
+    function startGame(){
+      if(!cfg.first || cur !== 'setup') return;
+      clearTimers(); st = newState(); st.guesser = cfg.first; updateScore(); runCountdown();
+    }
+    function setCount(text, isWord){
+      el.countNum.className = 'qse-count-num' + (isWord ? ' word' : '');
+      el.countNum.textContent = text; restart(el.countNum, 'pop');
+    }
+    function runCountdown(){
+      const g = st.guesser, h = otherOf(g);
+      el.countWho.textContent = NAME[g] + ' adivinha · ' + NAME[h] + ' segura o celular';
+      el.countNum.className = 'qse-count-num'; el.countNum.textContent = '';
+      show('count');
+      const step = 650;
+      later(() => setCount('3'), 200); later(() => setCount('2'), 200 + step); later(() => setCount('1'), 200 + step * 2);
+      later(() => setCount('VAI!', true), 200 + step * 3);
+      later(startTurn, 200 + step * 3 + 700);
+    }
+    function startTurn(){
+      const g = st.guesser, h = otherOf(g);
+      st.hits = 0; st.running = false;
+      el.turn.textContent = NAME[g] + ' adivinha';
+      el.guesser.textContent = NAME[h] + ' vê a palavra e responde sim ou não ♥';
+      el.time.className = 'qse-time'; el.time.textContent = fmt(cfg.secs); el.bar.style.transform = 'scaleX(1)';
+      el.ok.disabled = el.skip.disabled = el.unknown.disabled = el.laugh.disabled = false;
+      el.timeup.classList.remove('show');
+      showCard('rev');
+      show('play');
+      later(startTimer, 240);
+    }
+    function startTimer(){
+      st.total = cfg.secs * 1000; st.deadline = performance.now() + st.total; st.running = true; st.lastS = null;
+      (function frame(){
+        if(!st.running) return;
+        const left = Math.max(0, st.deadline - performance.now()), s = Math.ceil(left / 1000);
+        if(s !== st.lastS){
+          st.lastS = s; el.time.textContent = fmt(s);
+          el.time.classList.toggle('warn', s <= 5);
+          if(s <= 5 && s > 0) restart(el.time, 'beat');
+        }
+        el.bar.style.transform = 'scaleX(' + Math.min(1, left / st.total) + ')';
+        if(left <= 0){ timeUp(); return; }
+        raf = requestAnimationFrame(frame);
+      })();
+    }
+    function lockButtons(){ el.ok.disabled = el.skip.disabled = el.unknown.disabled = el.laugh.disabled = true; }
+    function timeUp(){
+      st.running = false; cancelAnimationFrame(raf); lockButtons();
+      el.time.classList.remove('warn', 'beat'); el.time.textContent = fmt(0); el.bar.style.transform = 'scaleX(0)';
+      st.turns++;
+      el.timeup.classList.add('show');
+      later(showEnd, 1250);
+    }
+    function showEnd(){
+      const g = st.guesser, last = st.turns >= 2;
+      el.endTitle.textContent = 'Fim da vez ' + (g === 'andrey' ? 'do Andrey' : 'da Gica');
+      el.endSub.textContent = st.hits === 0 ? NAME[g] + ' não acertou nenhuma desta vez' : NAME[g] + ' acertou ' + st.hits + (st.hits === 1 ? ' palavra' : ' palavras') + ' ♥';
+      show('end');
+      later(() => el.timeup.classList.remove('show'), 300);
+      if(last){ el.wait.classList.add('off'); el.next.textContent = 'Ver resultado'; el.next.disabled = false; }
+      else { el.next.textContent = 'Próxima vez'; startWait(otherOf(g)); }
+    }
+    function startWait(next){
+      el.wait.classList.remove('off', 'done');
+      el.waitLbl.textContent = 'vez ' + (next === 'andrey' ? 'do Andrey' : 'da Gica') + ' liberada em';
+      el.next.disabled = true;
+      st.waitEnd = performance.now() + PASS_WAIT_SECS * 1000;
+      el.waitNum.textContent = fmt(PASS_WAIT_SECS); el.waitBar.style.transform = 'scaleX(1)';
+      (function tick(){
+        const left = Math.max(0, st.waitEnd - performance.now());
+        el.waitNum.textContent = fmt(Math.ceil(left / 1000));
+        el.waitBar.style.transform = 'scaleX(' + (left / (PASS_WAIT_SECS * 1000)) + ')';
+        if(left <= 0){ el.wait.classList.add('done'); el.waitLbl.textContent = 'tudo pronto ♥'; el.next.disabled = false; return; }
+        later(tick, 200);
+      })();
+    }
+    function onNext(){
+      if(cur !== 'end' || el.next.disabled) return;
+      if(st.turns >= 2) showFinal();
+      else { st.guesser = otherOf(st.guesser); runCountdown(); }
+    }
+    function showFinal(){
+      const a = st.scores.andrey, g = st.scores.gica;
+      el.fAv.textContent = a; el.fAl.textContent = a === 1 ? 'ponto' : 'pontos';
+      el.fGv.textContent = g; el.fGl.textContent = g === 1 ? 'ponto' : 'pontos';
+      el.fA.classList.toggle('win', a > g); el.fG.classList.toggle('win', g > a);
+      el.winner.textContent = a > g ? 'ANDREY VENCEU! ♡' : g > a ? 'GICA VENCEU! ♡' : 'EMPATE! ♡';
+      show('final');
+      later(() => burst(el.card, 12, 150), 380);
+    }
+
+    /* ---------- botões da rodada ---------- */
+    function onHit(){            // ACERTEI: +1 para quem adivinha, nova palavra
+      if(!st.running) return;
+      const g = st.guesser;
+      st.scores[g]++; st.hits++; updateScore(g);
+      if(RESET_TIMER_ON_HIT){ st.deadline = performance.now() + st.total; st.lastS = null; }
+      showCard('rev'); floatPlus('+1 ♥', false);
+      restart(el.wordCard, 'flash'); burst(el.wordCard, 8, 90);
+    }
+    function onSkip(){           // PASSAR: troca a palavra, sem ponto, o relógio continua
+      if(!st.running) return;
+      showCard('slide');
+    }
+    function onUnknown(){        // NÃO CONHEÇO: troca a palavra e ganha +5 segundos
+      if(!st.running) return;
+      st.deadline += UNKNOWN_BONUS_SECS * 1000; st.lastS = null;
+      restart(el.time, 'beat');
+      showCard('slide');
+    }
+    function onLaugh(){          // RIU: só na categoria Proibido rir, tira 1 ponto de quem adivinha
+      if(!st.running) return;
+      const g = st.guesser;
+      st.scores[g] = Math.max(0, st.scores[g] - 1); updateScore(g);
+      floatPlus('−1 😂', true); restart(el.wordCard, 'flash');
+    }
+
+    function playAgain(){ if(cur !== 'final') return; clearTimers(); st = newState(); updateScore(); syncSetup(); show('setup'); }
+    function hardReset(){ clearTimers(); st = newState(); updateScore(); el.timeup.classList.remove('show'); show('setup'); syncSetup(); }
+
+    el.start.addEventListener('click', startGame);
+    el.ok.addEventListener('click', onHit);
+    el.skip.addEventListener('click', onSkip);
+    el.unknown.addEventListener('click', onUnknown);
+    el.laugh.addEventListener('click', onLaugh);
+    el.next.addEventListener('click', onNext);
+    $('qseAgain').addEventListener('click', playAgain);
+    $('qseExit').addEventListener('click', () => { if(window.miniGames) window.miniGames.closeSubScreen('quemsoueu'); });
+    $('qseBackBtn').addEventListener('click', () => { if(window.miniGames) window.miniGames.closeSubScreen('quemsoueu'); });
+
+    // ao sair da tela, a partida é zerada
     new MutationObserver(() => { if(!screenEl.classList.contains('active')) hardReset(); })
       .observe(screenEl, { attributes:true, attributeFilter:['class'] });
 
